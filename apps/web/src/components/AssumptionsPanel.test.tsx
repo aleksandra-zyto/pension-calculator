@@ -84,6 +84,20 @@ describe('AssumptionsPanel', () => {
     expect(screen.getByText(/6 April 2026 to 5 April 2027/)).toBeInTheDocument();
   });
 
+  it('shows just the start date when validTo is not set, for values with no fixed expiry', () => {
+    const assumptions = fixtureAssumptions();
+    assumptions.validTo = undefined;
+    render(
+      <AssumptionsPanel
+        assumptions={assumptions}
+        projection={null}
+        planEndAge={95}
+        earningsBasis="qualifying_earnings"
+      />,
+    );
+    expect(screen.getByText(/Valid from: 6 April 2026\./)).toBeInTheDocument();
+  });
+
   it('falls back to config default growth rates when no projection exists yet', () => {
     render(
       <AssumptionsPanel

@@ -72,7 +72,7 @@ const sourceSchema = z.object({
 export const assumptionsConfigSchema = z.object({
   version: z.string().min(1),
   validFrom: isoDate,
-  validTo: isoDate,
+  validTo: isoDate.optional(),
   asOf: isoDate,
   economics: economicsSchema,
   pension: pensionSchema,

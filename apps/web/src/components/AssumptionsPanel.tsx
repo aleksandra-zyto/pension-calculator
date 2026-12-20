@@ -37,7 +37,8 @@ export function AssumptionsPanel({
           Assumptions version {assumptions.version}, as of {formatUkDate(assumptions.asOf)}.
         </li>
         <li>
-          Tax year: {formatUkDate(assumptions.validFrom)} to {formatUkDate(assumptions.validTo)}.
+          Valid from: {formatUkDate(assumptions.validFrom)}
+          {assumptions.validTo !== undefined ? ` to ${formatUkDate(assumptions.validTo)}` : ''}.
         </li>
         <li>Inflation (CPI): {formatPercent(assumptions.economics.inflation)} a year.</li>
         <li>Annual fee: {formatPercent(assumptions.economics.annualFee)}.</li>

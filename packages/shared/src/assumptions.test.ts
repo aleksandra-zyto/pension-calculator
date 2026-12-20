@@ -68,6 +68,13 @@ describe('assumptionsConfigSchema', () => {
     expect(result.success).toBe(false);
   });
 
+  it('accepts a config with no validTo, for values with no fixed expiry', () => {
+    const config = validConfig() as Record<string, unknown>;
+    delete config.validTo;
+    const result = assumptionsConfigSchema.safeParse(config);
+    expect(result.success).toBe(true);
+  });
+
   it('rejects inflation expressed as a string', () => {
     const config = validConfig();
     // @ts-expect-error intentionally invalid for the test

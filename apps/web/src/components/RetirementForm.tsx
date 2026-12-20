@@ -1,0 +1,277 @@
+import { project } from 'engine';
+import { useMemo, useState } from 'react';
+import type { AssumptionsConfig, ProjectionResult } from 'shared';
+import { defaultRawFormState } from '../lib/defaultRawFormState.ts';
+import type { FieldKey, RawFormState } from '../lib/formTypes.ts';
+import { parseFormState } from '../lib/parseFormState.ts';
+import { validateForm } from '../lib/validateForm.ts';
+import { DobField } from './DobField.tsx';
+import { NumberField } from './NumberField.tsx';
+import { RadioGroup } from './RadioGroup.tsx';
+
+const REGION_OPTIONS = [
+  { value: 'rest_of_uk', label: 'England, Wales or Northern Ireland' },
+  { value: 'scotland', label: 'Scotland' },
+];
+
+const YES_NO_OPTIONS = [
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+];
+
+export function RetirementForm({ assumptions, today }: { assumptions: AssumptionsConfig; today: string }) {
+  const [raw, setRaw] = useState<RawFormState>(() => defaultRawFormState(assumptions));
+  const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
+  const { errors, warnings } = useMemo(
+    () => validateForm(raw, assumptions, today),
+    [raw, assumptions, today],
+  );
+
+  const projection: ProjectionResult | null = useMemo(() => {
+    if (Object.keys(errors).length > 0) {
+      return null;
+    }
+    return project(parseFormState(raw), assumptions, today);
+  }, [raw, errors, assumptions, today]);
+
+  function set<K extends keyof RawFormState>(field: K, value: RawFormState[K]) {
+    setRaw((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function touch(field: FieldKey) {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+  }
+
+  function shown(field: FieldKey, messages: Partial<Record<FieldKey, string>>): string | undefined {
+    return touched[field] ? messages[field] : undefined;
+  }
+
+  return (
+    <form noValidate>
+      <DobField
+        day={raw.dobDay}
+        month={raw.dobMonth}
+        year={raw.dobYear}
+        error={shown('dob', errors)}
+        onChangeDay={(v) => set('dobDay', v)}
+        onChangeMonth={(v) => set('dobMonth', v)}
+        onChangeYear={(v) => set('dobYear', v)}
+        onBlur={() => touch('dob')}
+      />
+
+      <RadioGroup
+        legend="Where you live"
+        name="region"
+        error={shown('region', errors)}
+        options={REGION_OPTIONS}
+        value={raw.region}
+        onValueChange={(v) => set('region', v as RawFormState['region'])}
+        onBlur={() => touch('region')}
+      />
+
+      <NumberField
+        id="salary"
+        label="Yearly salary before tax"
+        value={raw.salary}
+        error={shown('salary', errors)}
+        warning={shown('salary', warnings)}
+        onValueChange={(v) => set('salary', v)}
+        onBlur={() => touch('salary')}
+        min={0}
+      />
+
+      <NumberField
+        id="currentPot"
+        label="Current pension pot"
+        hint="Use £0 if you have none."
+        value={raw.currentPot}
+        error={shown('currentPot', errors)}
+        warning={shown('currentPot', warnings)}
+        onValueChange={(v) => set('currentPot', v)}
+        onBlur={() => touch('currentPot')}
+        min={0}
+      />
+
+      <NumberField
+        id="ownContributionPercent"
+        label="Your contribution"
+        hint="% of your qualifying earnings. Check your payslip or pension statement."
+        value={raw.ownContributionPercent}
+        error={shown('ownContributionPercent', errors)}
+        warning={shown('ownContributionPercent', warnings)}
+        onValueChange={(v) => set('ownContributionPercent', v)}
+        onBlur={() => touch('ownContributionPercent')}
+        min={0}
+        max={100}
+      />
+
+      <NumberField
+        id="employerFixedPercent"
+        label="Employer contribution (fixed %)"
+        hint="Most employers pay at least 3%."
+        value={raw.employerFixedPercent}
+        error={shown('employerFixedPercent', errors)}
+        onValueChange={(v) => set('employerFixedPercent', v)}
+        onBlur={() => touch('employerFixedPercent')}
+        min={0}
+        max={100}
+      />
+
+      <RadioGroup
+        legend="Does your employer match your contributions?"
+        name="employerMatchEnabled"
+        options={YES_NO_OPTIONS}
+        value={raw.employerMatchEnabled ? 'yes' : 'no'}
+        onValueChange={(v) => set('employerMatchEnabled', v === 'yes')}
+        onBlur={() => {}}
+      />
+
+      {raw.employerMatchEnabled && (
+        <NumberField
+          id="employerMatchCapPercent"
+          label="Employer match cap"
+          value={raw.employerMatchCapPercent}
+          error={shown('employerMatchCapPercent', errors)}
+          onValueChange={(v) => set('employerMatchCapPercent', v)}
+          onBlur={() => touch('employerMatchCapPercent')}
+          min={0}
+          max={100}
+        />
+      )}
+
+      <NumberField
+        id="retirementAge"
+        label="Age you'd like to retire"
+        value={raw.retirementAge}
+        error={shown('retirementAge', errors)}
+        onValueChange={(v) => set('retirementAge', v)}
+        onBlur={() => touch('retirementAge')}
+        min={57}
+        max={75}
+      />
+
+      <div className="field">
+        <NumberField
+          id="targetIncomeAmount"
+          label="Income you'd like in retirement (after tax, today's money)"
+          value={raw.targetIncomeAmount}
+          error={shown('targetIncomeAnnual', errors)}
+          warning={shown('targetIncomeAnnual', warnings)}
+          onValueChange={(v) => set('targetIncomeAmount', v)}
+          onBlur={() => touch('targetIncomeAnnual')}
+          min={0}
+        />
+        <RadioGroup
+          legend="Per"
+          name="targetIncomePeriod"
+          options={[
+            { value: 'year', label: 'Per year' },
+            { value: 'month', label: 'Per month' },
+          ]}
+          value={raw.targetIncomePeriod}
+          onValueChange={(v) => set('targetIncomePeriod', v as RawFormState['targetIncomePeriod'])}
+          onBlur={() => {}}
+        />
+      </div>
+
+      <details open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
+        <summary>Advanced settings</summary>
+
+        <NumberField
+          id="planEndAge"
+          label="Plan-end age"
+          value={raw.planEndAge}
+          error={shown('planEndAge', errors)}
+          onValueChange={(v) => set('planEndAge', v)}
+          onBlur={() => touch('planEndAge')}
+          min={1}
+        />
+
+        <RadioGroup
+          legend="Earnings basis"
+          name="earningsBasis"
+          options={[
+            { value: 'qualifying_earnings', label: 'Qualifying earnings' },
+            { value: 'full_salary', label: 'Full salary' },
+          ]}
+          value={raw.earningsBasis}
+          onValueChange={(v) => set('earningsBasis', v as RawFormState['earningsBasis'])}
+          onBlur={() => {}}
+        />
+
+        {raw.employerMatchEnabled && (
+          <NumberField
+            id="employerMatchRatio"
+            label="Employer match ratio"
+            value={raw.employerMatchRatio}
+            onValueChange={(v) => set('employerMatchRatio', v)}
+            onBlur={() => {}}
+            min={0}
+            step="any"
+          />
+        )}
+
+        <NumberField
+          id="inflation"
+          label="Inflation (CPI)"
+          value={raw.inflation}
+          onValueChange={(v) => set('inflation', v)}
+          onBlur={() => {}}
+          step="any"
+        />
+
+        <NumberField
+          id="annualFee"
+          label="Annual fee"
+          value={raw.annualFee}
+          onValueChange={(v) => set('annualFee', v)}
+          onBlur={() => {}}
+          step="any"
+        />
+
+        <NumberField
+          id="growthCautious"
+          label="Cautious scenario growth"
+          value={raw.growthCautious}
+          warning={shown('growthCautious', warnings)}
+          onValueChange={(v) => set('growthCautious', v)}
+          onBlur={() => touch('growthCautious')}
+          step="any"
+        />
+
+        <NumberField
+          id="growthCentral"
+          label="Central scenario growth"
+          value={raw.growthCentral}
+          warning={shown('growthCentral', warnings)}
+          onValueChange={(v) => set('growthCentral', v)}
+          onBlur={() => touch('growthCentral')}
+          step="any"
+        />
+
+        <NumberField
+          id="growthOptimistic"
+          label="Optimistic scenario growth"
+          value={raw.growthOptimistic}
+          warning={shown('growthOptimistic', warnings)}
+          onValueChange={(v) => set('growthOptimistic', v)}
+          onBlur={() => touch('growthOptimistic')}
+          step="any"
+        />
+      </details>
+
+      <section aria-live="polite">
+        {projection ? (
+          <div data-testid="results-ready">
+            <h2>Results</h2>
+            <p>Results computed for {projection.scenarios.length} scenarios. (Full scenario list is a later step.)</p>
+          </div>
+        ) : (
+          <p>Fix the highlighted fields to see your results.</p>
+        )}
+      </section>
+    </form>
+  );
+}

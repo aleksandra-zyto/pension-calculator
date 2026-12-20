@@ -5,13 +5,13 @@ import {
   matchPercent,
   monthlyContribution,
   ownGrossAnnual,
-  ownTakeHomeAnnual,
 } from './contributions.ts';
 import { ageInYearsFractional } from './dates.ts';
 import { monthlyRate, realAnnualReturn } from './returns.ts';
 import { accumulate, decumulate, requiredPot } from './simulate.ts';
 import { solveExtraContribution } from './solver.ts';
 import { statePensionAgeFractional } from './statePensionAge.ts';
+import { estimateTakeHomeAnnual } from './takeHome.ts';
 import { grossWithdrawalForNet, incomeTax } from './tax.ts';
 
 export function project(
@@ -48,8 +48,12 @@ export function project(
     return employerAnnual(input.employerFixedPercent, match, B);
   };
 
-  const takeHomeEstimateAnnual =
-    input.salary - incomeTax(input.salary, personalAllowance, bands) - ownTakeHomeAnnual(xCurrent);
+  const takeHomeEstimateAnnual = estimateTakeHomeAnnual(
+    input.salary,
+    xCurrent,
+    personalAllowance,
+    bands,
+  );
 
   const scenarios: ScenarioResult[] = assumptions.economics.scenarios.map((scenario) => {
     const g = input.growthOverrides?.[scenario.id] ?? scenario.nominalGrowth;

@@ -2,6 +2,7 @@ export { project } from './project.ts';
 export { ageInCompletedYears, ageInYearsFractional } from './dates.ts';
 export { lookupStatePensionAge, statePensionAgeFractional } from './statePensionAge.ts';
 export { incomeTax, grossWithdrawalForNet } from './tax.ts';
+export { estimateTakeHomeAnnual } from './takeHome.ts';
 export {
   earningsBase,
   employerAnnual,

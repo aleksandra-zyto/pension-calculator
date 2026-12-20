@@ -1,6 +1,6 @@
 import { project } from 'engine';
 import { useMemo, useState } from 'react';
-import type { AssumptionsConfig, ProjectionResult } from 'shared';
+import type { AssumptionsConfig, ProjectionResult, ScenarioResult } from 'shared';
 import { defaultRawFormState } from '../lib/defaultRawFormState.ts';
 import type { FieldKey, RawFormState } from '../lib/formTypes.ts';
 import { parseFormState } from '../lib/parseFormState.ts';
@@ -8,6 +8,7 @@ import { validateForm } from '../lib/validateForm.ts';
 import { DobField } from './DobField.tsx';
 import { NumberField } from './NumberField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
+import { ScenarioList } from './ScenarioList.tsx';
 
 const REGION_OPTIONS = [
   { value: 'rest_of_uk', label: 'England, Wales or Northern Ireland' },
@@ -23,6 +24,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
   const [raw, setRaw] = useState<RawFormState>(() => defaultRawFormState(assumptions));
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [selectedScenarioId, setSelectedScenarioId] = useState<ScenarioResult['id']>('central');
 
   const { errors, warnings } = useMemo(
     () => validateForm(raw, assumptions, today),
@@ -262,16 +264,16 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         />
       </details>
 
-      <section aria-live="polite">
-        {projection ? (
-          <div data-testid="results-ready">
-            <h2>Results</h2>
-            <p>Results computed for {projection.scenarios.length} scenarios. (Full scenario list is a later step.)</p>
-          </div>
-        ) : (
-          <p>Fix the highlighted fields to see your results.</p>
-        )}
-      </section>
+      {projection ? (
+        <ScenarioList
+          projection={projection}
+          planEndAge={Number(raw.planEndAge) || assumptions.economics.defaultPlanEndAge}
+          selectedScenarioId={selectedScenarioId}
+          onSelectScenario={setSelectedScenarioId}
+        />
+      ) : (
+        <p>Fix the highlighted fields to see your results.</p>
+      )}
     </form>
   );
 }

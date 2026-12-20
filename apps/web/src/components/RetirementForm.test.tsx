@@ -116,7 +116,7 @@ describe('RetirementForm', () => {
     );
     await user.tab();
 
-    expect(await screen.findByTestId('results-ready')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Your results' })).toBeInTheDocument();
     expect(screen.queryByText('Fix the highlighted fields to see your results.')).not.toBeInTheDocument();
   });
 });

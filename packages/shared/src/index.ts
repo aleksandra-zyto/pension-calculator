@@ -1,1 +1,7 @@
-export const SHARED_PACKAGE_PLACEHOLDER = true;
+export {
+  assumptionsConfigSchema,
+  type AssumptionsConfig,
+  type ScenarioAssumptions,
+  type TaxBand,
+  type StatePensionAgeRow,
+} from './assumptions.ts';

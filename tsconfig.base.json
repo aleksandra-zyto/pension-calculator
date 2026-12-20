@@ -12,7 +12,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "erasableSyntaxOnly": true,
-    "declaration": true,
-    "noEmit": false
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   }
 }

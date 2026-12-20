@@ -1,0 +1,83 @@
+{
+  "version": "2026-27.1",
+  "validFrom": "2026-04-06",
+  "validTo": "2027-04-05",
+  "asOf": "2026-12-20",
+  "economics": {
+    "inflation": 0.02,
+    "annualFee": 0.005,
+    "defaultPlanEndAge": 95,
+    "scenarios": [
+      { "id": "cautious", "nominalGrowth": 0.02, "statePensionAgeShiftMonths": 12 },
+      { "id": "central", "nominalGrowth": 0.05, "statePensionAgeShiftMonths": 0 },
+      { "id": "optimistic", "nominalGrowth": 0.08, "statePensionAgeShiftMonths": 0 }
+    ]
+  },
+  "pension": {
+    "statePensionWeekly": 241.3,
+    "weeksPerYear": 52,
+    "minimumRetirementAge": 57,
+    "maximumRetirementAge": 75,
+    "taxFreeFraction": 0.25,
+    "annualAllowance": 60000,
+    "lumpSumAllowanceWarnPot": 1073100,
+    "reliefRate": 0.2,
+    "autoEnrolment": { "lowerLimit": 6240, "upperLimit": 50270, "trigger": 10000 }
+  },
+  "tax": {
+    "personalAllowance": 12570,
+    "regions": {
+      "rest_of_uk": [
+        { "upTo": 50270, "rate": 0.2 },
+        { "upTo": 125140, "rate": 0.4 },
+        { "upTo": null, "rate": 0.45 }
+      ],
+      "scotland": [
+        { "upTo": 16537, "rate": 0.19 },
+        { "upTo": 29526, "rate": 0.2 },
+        { "upTo": 43662, "rate": 0.21 },
+        { "upTo": 75000, "rate": 0.42 },
+        { "upTo": 125140, "rate": 0.45 },
+        { "upTo": null, "rate": 0.48 }
+      ]
+    }
+  },
+  "statePensionAgeTable": [
+    { "dobFrom": null, "dobTo": "1960-04-05", "years": 66, "months": 0 },
+    { "dobFrom": "1960-04-06", "dobTo": "1960-05-05", "years": 66, "months": 1 },
+    { "dobFrom": "1960-05-06", "dobTo": "1960-06-05", "years": 66, "months": 2 },
+    { "dobFrom": "1960-06-06", "dobTo": "1960-07-05", "years": 66, "months": 3 },
+    { "dobFrom": "1960-07-06", "dobTo": "1960-08-05", "years": 66, "months": 4 },
+    { "dobFrom": "1960-08-06", "dobTo": "1960-09-05", "years": 66, "months": 5 },
+    { "dobFrom": "1960-09-06", "dobTo": "1960-10-05", "years": 66, "months": 6 },
+    { "dobFrom": "1960-10-06", "dobTo": "1960-11-05", "years": 66, "months": 7 },
+    { "dobFrom": "1960-11-06", "dobTo": "1960-12-05", "years": 66, "months": 8 },
+    { "dobFrom": "1960-12-06", "dobTo": "1961-01-05", "years": 66, "months": 9 },
+    { "dobFrom": "1961-01-06", "dobTo": "1961-02-05", "years": 66, "months": 10 },
+    { "dobFrom": "1961-02-06", "dobTo": "1961-03-05", "years": 66, "months": 11 },
+    { "dobFrom": "1961-03-06", "dobTo": "1977-04-05", "years": 67, "months": 0 },
+    { "dobFrom": "1977-04-06", "dobTo": "1977-05-05", "years": 67, "months": 1 },
+    { "dobFrom": "1977-05-06", "dobTo": "1977-06-05", "years": 67, "months": 2 },
+    { "dobFrom": "1977-06-06", "dobTo": "1977-07-05", "years": 67, "months": 3 },
+    { "dobFrom": "1977-07-06", "dobTo": "1977-08-05", "years": 67, "months": 4 },
+    { "dobFrom": "1977-08-06", "dobTo": "1977-09-05", "years": 67, "months": 5 },
+    { "dobFrom": "1977-09-06", "dobTo": "1977-10-05", "years": 67, "months": 6 },
+    { "dobFrom": "1977-10-06", "dobTo": "1977-11-05", "years": 67, "months": 7 },
+    { "dobFrom": "1977-11-06", "dobTo": "1977-12-05", "years": 67, "months": 8 },
+    { "dobFrom": "1977-12-06", "dobTo": "1978-01-05", "years": 67, "months": 9 },
+    { "dobFrom": "1978-01-06", "dobTo": "1978-02-05", "years": 67, "months": 10 },
+    { "dobFrom": "1978-02-06", "dobTo": "1978-03-05", "years": 67, "months": 11 },
+    { "dobFrom": "1978-03-06", "dobTo": "1978-04-05", "years": 68, "months": 0 },
+    { "dobFrom": "1978-04-06", "dobTo": null, "years": 68, "months": 0 }
+  ],
+  "sources": [
+    {
+      "key": "statePensionWeekly",
+      "url": "https://www.gov.uk/government/news/over-12-million-pensioners-to-receive-575-state-pension-boost"
+    },
+    {
+      "key": "statePensionAgeTable",
+      "url": "https://www.gov.uk/state-pension-age"
+    }
+  ]
+}

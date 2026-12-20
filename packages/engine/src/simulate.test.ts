@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accumulate, decumulate, requiredPot } from './simulate.ts';
+import { accumulate, accumulateSeries, decumulate, requiredPot } from './simulate.ts';
 
 describe('accumulate - hand-checked case (zero real return)', () => {
   it('£1,000 start, £100/month for 10 years (120 months) gives exactly £13,000', () => {
@@ -25,6 +25,26 @@ describe('accumulate - hand-checked case (zero real return)', () => {
     const lower = accumulate(10000, 200, 0.004, 240);
     const higher = accumulate(10000, 201, 0.004, 240);
     expect(higher).toBeGreaterThanOrEqual(lower);
+  });
+});
+
+describe('accumulateSeries', () => {
+  it('returns the starting pot as the first element', () => {
+    expect(accumulateSeries(1000, 100, 0, 3)[0]).toBe(1000);
+  });
+
+  it('has one entry per month plus the starting value', () => {
+    expect(accumulateSeries(1000, 100, 0, 12)).toHaveLength(13);
+  });
+
+  it('matches accumulate at the final month, for the hand-checked case', () => {
+    const series = accumulateSeries(1000, 100, 0, 120);
+    expect(series[series.length - 1]).toBeCloseTo(accumulate(1000, 100, 0, 120), 6);
+  });
+
+  it('matches the hand-checked case month by month at a zero rate', () => {
+    const series = accumulateSeries(1000, 100, 0, 3);
+    expect(series).toEqual([1000, 1100, 1200, 1300]);
   });
 });
 

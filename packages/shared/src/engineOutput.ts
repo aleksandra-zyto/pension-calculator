@@ -11,6 +11,13 @@ export type IncomeBreakdownPhase = z.infer<typeof incomeBreakdownPhaseSchema>;
 export const scenarioStatusSchema = z.enum(['on_track', 'short', 'unreachable']);
 export type ScenarioStatus = z.infer<typeof scenarioStatusSchema>;
 
+export const scenarioSeriesSchema = z.object({
+  ages: z.array(z.number()),
+  projected: z.array(z.number()),
+  required: z.array(z.number()).nullable(),
+});
+export type ScenarioSeries = z.infer<typeof scenarioSeriesSchema>;
+
 export const scenarioResultSchema = z.object({
   id: z.enum(['cautious', 'central', 'optimistic']),
   nominalGrowth: z.number(),
@@ -28,6 +35,7 @@ export const scenarioResultSchema = z.object({
     phase1: incomeBreakdownPhaseSchema.optional(),
     phase2: incomeBreakdownPhaseSchema,
   }),
+  series: scenarioSeriesSchema,
 });
 export type ScenarioResult = z.infer<typeof scenarioResultSchema>;
 

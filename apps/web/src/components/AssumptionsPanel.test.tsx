@@ -130,6 +130,7 @@ describe('AssumptionsPanel', () => {
           requiredOwnGrossAnnual: 0,
           depletionAge: null,
           incomeBreakdown: { phase2: { targetNetAnnual: 1, statePensionAnnual: 1, withdrawalAnnual: 1, incomeTaxAnnual: 0 } },
+          series: { ages: [45], projected: [100], required: [100] },
         },
       ],
     };

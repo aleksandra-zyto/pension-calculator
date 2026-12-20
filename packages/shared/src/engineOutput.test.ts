@@ -17,6 +17,7 @@ function validResult() {
     requiredOwnGrossAnnual: 1500,
     depletionAge: null,
     incomeBreakdown: { phase2: phase },
+    series: { ages: [45, 46, 47], projected: [10000, 11000, 12000], required: [10000, 11000, 12000] },
   };
   return {
     currentAge: 45,

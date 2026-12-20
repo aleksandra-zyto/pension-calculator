@@ -164,4 +164,46 @@ describe('project', () => {
     expect(central.depletionAge).not.toBeNull();
     expect(central.depletionAge).toBeGreaterThan(67);
   });
+
+  describe('series', () => {
+    it('spans from roughly the current age to the plan-end age', () => {
+      const result = project(fixtureInput(), fixtureAssumptions(), TODAY);
+      const central = result.scenarios.find((s) => s.id === 'central')!;
+      expect(central.series.ages[0]).toBeCloseTo(result.currentAge, 0);
+      expect(central.series.ages[central.series.ages.length - 1]).toBe(95);
+    });
+
+    it('projected series at retirement is close to projectedPotAtRetirement', () => {
+      const result = project(fixtureInput(), fixtureAssumptions(), TODAY);
+      const central = result.scenarios.find((s) => s.id === 'central')!;
+      const retirementIndex = central.series.ages.indexOf(67);
+      expect(central.series.projected[retirementIndex]).toBeCloseTo(central.projectedPotAtRetirement, 0);
+    });
+
+    it('required series is null when the scenario is unreachable', () => {
+      const result = project(
+        fixtureInput({
+          salary: 15000,
+          currentPot: 0,
+          ownContributionPercent: 1,
+          employerFixedPercent: 0,
+          employerMatch: { enabled: false },
+          targetIncomeAnnual: 500000,
+        }),
+        fixtureAssumptions(),
+        TODAY,
+      );
+      for (const scenario of result.scenarios) {
+        expect(scenario.series.required).toBeNull();
+      }
+    });
+
+    it('required series ends close to zero at the plan-end age when reachable', () => {
+      const result = project(fixtureInput(), fixtureAssumptions(), TODAY);
+      const central = result.scenarios.find((s) => s.id === 'central')!;
+      expect(central.series.required).not.toBeNull();
+      const required = central.series.required as number[];
+      expect(required[required.length - 1]).toBeCloseTo(0, -2);
+    });
+  });
 });

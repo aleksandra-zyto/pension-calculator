@@ -8,6 +8,7 @@ import {
 } from './contributions.ts';
 import { ageInYearsFractional } from './dates.ts';
 import { monthlyRate, realAnnualReturn } from './returns.ts';
+import { buildScenarioSeries } from './series.ts';
 import { accumulate, decumulate, requiredPot } from './simulate.ts';
 import { solveExtraContribution } from './solver.ts';
 import { statePensionAgeFractional } from './statePensionAge.ts';
@@ -108,6 +109,23 @@ export function project(
     const { depletionMonthIndex } = decumulate(projectedPotAtRetirement, withdrawalSchedule, rm);
     const depletionAge = depletionMonthIndex === null ? null : R + depletionMonthIndex / 12;
 
+    const monthlyContributionRequired =
+      solverResult.xStar === null
+        ? null
+        : monthlyContribution(solverResult.xStar, employerAnnualAt(solverResult.xStar));
+
+    const series = buildScenarioSeries({
+      a0,
+      E,
+      R,
+      currentPot: input.currentPot,
+      rm,
+      N,
+      withdrawalSchedule,
+      monthlyContributionActual: monthlyContribution(xCurrent, employerAnnualAt(xCurrent)),
+      monthlyContributionRequired,
+    });
+
     const phase2: IncomeBreakdownPhase = {
       targetNetAnnual: input.targetIncomeAnnual,
       statePensionAnnual,
@@ -142,6 +160,7 @@ export function project(
       requiredOwnGrossAnnual: solverResult.xStar,
       depletionAge,
       incomeBreakdown: phase1 ? { phase1, phase2 } : { phase2 },
+      series,
     };
   });
 

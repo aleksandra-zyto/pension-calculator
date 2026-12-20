@@ -19,10 +19,12 @@ export {
 export {
   projectionResultSchema,
   scenarioResultSchema,
+  scenarioSeriesSchema,
   incomeBreakdownPhaseSchema,
   scenarioStatusSchema,
   type ProjectionResult,
   type ScenarioResult,
+  type ScenarioSeries,
   type IncomeBreakdownPhase,
   type ScenarioStatus,
 } from './engineOutput.ts';

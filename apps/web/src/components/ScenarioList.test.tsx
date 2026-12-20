@@ -21,6 +21,7 @@ function fixtureScenario(overrides: Partial<ScenarioResult>): ScenarioResult {
     incomeBreakdown: {
       phase2: { targetNetAnnual: 25000, statePensionAnnual: 12547.6, withdrawalAnnual: 15000, incomeTaxAnnual: 1000 },
     },
+    series: { ages: [45, 46], projected: [10000, 11000], required: [10000, 11000] },
     ...overrides,
   };
 }

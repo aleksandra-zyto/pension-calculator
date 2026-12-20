@@ -1,14 +1,29 @@
+/**
+ * Pot value at the start (index 0) and after each of `months` contributions.
+ */
+export function accumulateSeries(
+  startPot: number,
+  monthlyContribution: number,
+  monthlyRate: number,
+  months: number,
+): number[] {
+  const series = [startPot];
+  let pot = startPot;
+  for (let t = 0; t < months; t++) {
+    pot = pot * (1 + monthlyRate) + monthlyContribution;
+    series.push(pot);
+  }
+  return series;
+}
+
 export function accumulate(
   startPot: number,
   monthlyContribution: number,
   monthlyRate: number,
   months: number,
 ): number {
-  let pot = startPot;
-  for (let t = 0; t < months; t++) {
-    pot = pot * (1 + monthlyRate) + monthlyContribution;
-  }
-  return pot;
+  const series = accumulateSeries(startPot, monthlyContribution, monthlyRate, months);
+  return series[series.length - 1];
 }
 
 /**

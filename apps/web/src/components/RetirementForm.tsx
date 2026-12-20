@@ -1,4 +1,10 @@
-import { project } from 'engine';
+import {
+  earningsBase,
+  maxFeasibleOwnContributionPercent,
+  ownGrossAnnual,
+  ownTakeHomeAnnual,
+  project,
+} from 'engine';
 import { useMemo, useState } from 'react';
 import type { AssumptionsConfig, ProjectionResult, ScenarioResult } from 'shared';
 import { defaultRawFormState } from '../lib/defaultRawFormState.ts';
@@ -7,6 +13,8 @@ import type { FieldKey, RawFormState } from '../lib/formTypes.ts';
 import { parseFormState } from '../lib/parseFormState.ts';
 import { validateForm } from '../lib/validateForm.ts';
 import { AssumptionsPanel } from './AssumptionsPanel.tsx';
+import { Chart } from './Chart.tsx';
+import { ContributionSlider } from './ContributionSlider.tsx';
 import { DobField } from './DobField.tsx';
 import { NumberField } from './NumberField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
@@ -41,6 +49,28 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
   }, [raw, errors, assumptions, today]);
 
   const planEndAge = Number(raw.planEndAge) || assumptions.economics.defaultPlanEndAge;
+
+  const sliderInfo = useMemo(() => {
+    if (!projection) {
+      return null;
+    }
+    const input = parseFormState(raw);
+    const B = earningsBase(
+      input.salary,
+      input.earningsBasis ?? 'qualifying_earnings',
+      assumptions.pension.autoEnrolment.lowerLimit,
+      assumptions.pension.autoEnrolment.upperLimit,
+    );
+    const ownPercent = input.ownContributionPercent;
+    const grossAnnual = ownGrossAnnual(ownPercent, B);
+    const feasibleMax = maxFeasibleOwnContributionPercent(input, assumptions);
+    return {
+      // Range 0 to the larger of 30% and the entered value, capped by feasibility.
+      max: Math.min(Math.max(30, ownPercent), feasibleMax),
+      grossMonthly: grossAnnual / 12,
+      takeHomeMonthly: ownTakeHomeAnnual(grossAnnual) / 12,
+    };
+  }, [projection, raw, assumptions]);
 
   function set<K extends keyof RawFormState>(field: K, value: RawFormState[K]) {
     setRaw((prev) => ({ ...prev, [field]: value }));
@@ -281,13 +311,37 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         />
       </details>
 
-      {projection ? (
-        <ScenarioList
-          projection={projection}
-          planEndAge={planEndAge}
-          selectedScenarioId={selectedScenarioId}
-          onSelectScenario={setSelectedScenarioId}
-        />
+      {projection && sliderInfo ? (
+        <>
+          <ScenarioList
+            projection={projection}
+            planEndAge={planEndAge}
+            selectedScenarioId={selectedScenarioId}
+            onSelectScenario={setSelectedScenarioId}
+          />
+          <ContributionSlider
+            percent={Number(raw.ownContributionPercent) || 0}
+            onChange={(v) => set('ownContributionPercent', String(v))}
+            onCommit={() => handleBlur('ownContributionPercent')}
+            max={sliderInfo.max}
+            grossMonthly={sliderInfo.grossMonthly}
+            takeHomeMonthly={sliderInfo.takeHomeMonthly}
+          />
+          {(() => {
+            const selectedScenario = projection.scenarios.find((s) => s.id === selectedScenarioId)!;
+            return (
+              <Chart
+                series={selectedScenario.series}
+                retirementAge={Number(raw.retirementAge)}
+                statePensionAge={selectedScenario.statePensionAge}
+                depletionAge={selectedScenario.depletionAge}
+                planEndAge={planEndAge}
+                gapAtRetirement={selectedScenario.gapAtRetirement}
+                status={selectedScenario.status}
+              />
+            );
+          })()}
+        </>
       ) : (
         <p>Fix the highlighted fields to see your results.</p>
       )}

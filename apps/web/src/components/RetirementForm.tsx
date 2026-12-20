@@ -2,6 +2,7 @@ import { project } from 'engine';
 import { useMemo, useState } from 'react';
 import type { AssumptionsConfig, ProjectionResult, ScenarioResult } from 'shared';
 import { defaultRawFormState } from '../lib/defaultRawFormState.ts';
+import { loadFormState, saveFormState } from '../lib/formPersistence.ts';
 import type { FieldKey, RawFormState } from '../lib/formTypes.ts';
 import { parseFormState } from '../lib/parseFormState.ts';
 import { validateForm } from '../lib/validateForm.ts';
@@ -22,7 +23,7 @@ const YES_NO_OPTIONS = [
 ];
 
 export function RetirementForm({ assumptions, today }: { assumptions: AssumptionsConfig; today: string }) {
-  const [raw, setRaw] = useState<RawFormState>(() => defaultRawFormState(assumptions));
+  const [raw, setRaw] = useState<RawFormState>(() => loadFormState() ?? defaultRawFormState(assumptions));
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [selectedScenarioId, setSelectedScenarioId] = useState<ScenarioResult['id']>('central');
@@ -45,8 +46,14 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
     setRaw((prev) => ({ ...prev, [field]: value }));
   }
 
-  function touch(field: FieldKey) {
-    setTouched((prev) => ({ ...prev, [field]: true }));
+  // Persisting on blur (rather than on every keystroke) keeps writes to
+  // sessionStorage tied to the same moment validation runs, instead of
+  // firing continuously while the user is still typing.
+  function handleBlur(field?: FieldKey) {
+    if (field) {
+      setTouched((prev) => ({ ...prev, [field]: true }));
+    }
+    saveFormState(raw);
   }
 
   function shown(field: FieldKey, messages: Partial<Record<FieldKey, string>>): string | undefined {
@@ -70,7 +77,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         onChangeDay={(v) => set('dobDay', v)}
         onChangeMonth={(v) => set('dobMonth', v)}
         onChangeYear={(v) => set('dobYear', v)}
-        onBlur={() => touch('dob')}
+        onBlur={() => handleBlur('dob')}
       />
 
       <RadioGroup
@@ -80,7 +87,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         options={REGION_OPTIONS}
         value={raw.region}
         onValueChange={(v) => set('region', v as RawFormState['region'])}
-        onBlur={() => touch('region')}
+        onBlur={() => handleBlur('region')}
       />
 
       <NumberField
@@ -90,7 +97,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         error={shown('salary', errors)}
         warning={shown('salary', warnings)}
         onValueChange={(v) => set('salary', v)}
-        onBlur={() => touch('salary')}
+        onBlur={() => handleBlur('salary')}
         min={0}
       />
 
@@ -102,7 +109,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         error={shown('currentPot', errors)}
         warning={shown('currentPot', warnings)}
         onValueChange={(v) => set('currentPot', v)}
-        onBlur={() => touch('currentPot')}
+        onBlur={() => handleBlur('currentPot')}
         min={0}
       />
 
@@ -114,7 +121,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         error={shown('ownContributionPercent', errors)}
         warning={shown('ownContributionPercent', warnings)}
         onValueChange={(v) => set('ownContributionPercent', v)}
-        onBlur={() => touch('ownContributionPercent')}
+        onBlur={() => handleBlur('ownContributionPercent')}
         min={0}
         max={100}
       />
@@ -126,7 +133,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         value={raw.employerFixedPercent}
         error={shown('employerFixedPercent', errors)}
         onValueChange={(v) => set('employerFixedPercent', v)}
-        onBlur={() => touch('employerFixedPercent')}
+        onBlur={() => handleBlur('employerFixedPercent')}
         min={0}
         max={100}
       />
@@ -137,7 +144,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         options={YES_NO_OPTIONS}
         value={raw.employerMatchEnabled ? 'yes' : 'no'}
         onValueChange={(v) => set('employerMatchEnabled', v === 'yes')}
-        onBlur={() => {}}
+        onBlur={() => handleBlur()}
       />
 
       {raw.employerMatchEnabled && (
@@ -147,7 +154,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           value={raw.employerMatchCapPercent}
           error={shown('employerMatchCapPercent', errors)}
           onValueChange={(v) => set('employerMatchCapPercent', v)}
-          onBlur={() => touch('employerMatchCapPercent')}
+          onBlur={() => handleBlur('employerMatchCapPercent')}
           min={0}
           max={100}
         />
@@ -159,7 +166,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         value={raw.retirementAge}
         error={shown('retirementAge', errors)}
         onValueChange={(v) => set('retirementAge', v)}
-        onBlur={() => touch('retirementAge')}
+        onBlur={() => handleBlur('retirementAge')}
         min={57}
         max={75}
       />
@@ -172,7 +179,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           error={shown('targetIncomeAnnual', errors)}
           warning={shown('targetIncomeAnnual', warnings)}
           onValueChange={(v) => set('targetIncomeAmount', v)}
-          onBlur={() => touch('targetIncomeAnnual')}
+          onBlur={() => handleBlur('targetIncomeAnnual')}
           min={0}
         />
         <RadioGroup
@@ -184,7 +191,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           ]}
           value={raw.targetIncomePeriod}
           onValueChange={(v) => set('targetIncomePeriod', v as RawFormState['targetIncomePeriod'])}
-          onBlur={() => {}}
+          onBlur={() => handleBlur()}
         />
       </div>
 
@@ -197,7 +204,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           value={raw.planEndAge}
           error={shown('planEndAge', errors)}
           onValueChange={(v) => set('planEndAge', v)}
-          onBlur={() => touch('planEndAge')}
+          onBlur={() => handleBlur('planEndAge')}
           min={1}
         />
 
@@ -210,7 +217,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           ]}
           value={raw.earningsBasis}
           onValueChange={(v) => set('earningsBasis', v as RawFormState['earningsBasis'])}
-          onBlur={() => {}}
+          onBlur={() => handleBlur()}
         />
 
         {raw.employerMatchEnabled && (
@@ -219,7 +226,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
             label="Employer match ratio"
             value={raw.employerMatchRatio}
             onValueChange={(v) => set('employerMatchRatio', v)}
-            onBlur={() => {}}
+            onBlur={() => handleBlur()}
             min={0}
             step="any"
           />
@@ -230,7 +237,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           label="Inflation (CPI)"
           value={raw.inflation}
           onValueChange={(v) => set('inflation', v)}
-          onBlur={() => {}}
+          onBlur={() => handleBlur()}
           step="any"
         />
 
@@ -239,7 +246,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           label="Annual fee"
           value={raw.annualFee}
           onValueChange={(v) => set('annualFee', v)}
-          onBlur={() => {}}
+          onBlur={() => handleBlur()}
           step="any"
         />
 
@@ -249,7 +256,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           value={raw.growthCautious}
           warning={shown('growthCautious', warnings)}
           onValueChange={(v) => set('growthCautious', v)}
-          onBlur={() => touch('growthCautious')}
+          onBlur={() => handleBlur('growthCautious')}
           step="any"
         />
 
@@ -259,7 +266,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           value={raw.growthCentral}
           warning={shown('growthCentral', warnings)}
           onValueChange={(v) => set('growthCentral', v)}
-          onBlur={() => touch('growthCentral')}
+          onBlur={() => handleBlur('growthCentral')}
           step="any"
         />
 
@@ -269,7 +276,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           value={raw.growthOptimistic}
           warning={shown('growthOptimistic', warnings)}
           onValueChange={(v) => set('growthOptimistic', v)}
-          onBlur={() => touch('growthOptimistic')}
+          onBlur={() => handleBlur('growthOptimistic')}
           step="any"
         />
       </details>

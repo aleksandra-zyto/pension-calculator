@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AssumptionsConfig } from 'shared';
 import { describe, expect, it } from 'vitest';
+import { saveFormState, STORAGE_KEY } from '../lib/formPersistence.ts';
+import type { RawFormState } from '../lib/formTypes.ts';
 import { RetirementForm } from './RetirementForm.tsx';
 
 const TODAY = '2026-12-20';
@@ -118,5 +120,69 @@ describe('RetirementForm', () => {
 
     expect(await screen.findByRole('heading', { name: 'Your results' })).toBeInTheDocument();
     expect(screen.queryByText('Fix the highlighted fields to see your results.')).not.toBeInTheDocument();
+  });
+});
+
+describe('RetirementForm - sessionStorage restore', () => {
+  function storedRaw(): RawFormState {
+    return {
+      dobDay: '3',
+      dobMonth: '4',
+      dobYear: '1975',
+      region: 'scotland',
+      salary: '52000',
+      currentPot: '20000',
+      ownContributionPercent: '7',
+      employerFixedPercent: '4',
+      employerMatchEnabled: false,
+      employerMatchCapPercent: '',
+      employerMatchRatio: '1',
+      retirementAge: '65',
+      targetIncomeAmount: '18000',
+      targetIncomePeriod: 'year',
+      planEndAge: '95',
+      earningsBasis: 'qualifying_earnings',
+      inflation: '0.02',
+      annualFee: '0.005',
+      growthCautious: '0.03',
+      growthCentral: '0.05',
+      growthOptimistic: '0.08',
+    };
+  }
+
+  it('restores previously saved input on mount', () => {
+    saveFormState(storedRaw());
+    render(<RetirementForm assumptions={fixtureAssumptions()} today={TODAY} />);
+
+    expect(screen.getByLabelText('Day', { exact: true })).toHaveValue(3);
+    expect(screen.getByLabelText('Yearly salary before tax')).toHaveValue(52000);
+    expect(screen.getByRole('radio', { name: 'Scotland' })).toBeChecked();
+  });
+
+  it('saves on blur (not on every keystroke), so a later mount restores it', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<RetirementForm assumptions={fixtureAssumptions()} today={TODAY} />);
+    const salaryInput = screen.getByLabelText('Yearly salary before tax');
+    await user.type(salaryInput, '61000');
+    expect(sessionStorage.getItem('rc.inputs.v1')).toBeNull();
+
+    await user.tab();
+    expect(sessionStorage.getItem('rc.inputs.v1')).not.toBeNull();
+
+    unmount();
+    render(<RetirementForm assumptions={fixtureAssumptions()} today={TODAY} />);
+    expect(screen.getByLabelText('Yearly salary before tax')).toHaveValue(61000);
+  });
+
+  it('falls back to defaults when the stored version does not match', () => {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 999, data: storedRaw() }));
+    render(<RetirementForm assumptions={fixtureAssumptions()} today={TODAY} />);
+    expect(screen.getByLabelText('Yearly salary before tax')).toHaveValue(null);
+  });
+
+  it('falls back to defaults when the stored shape does not match', () => {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, data: { nonsense: true } }));
+    render(<RetirementForm assumptions={fixtureAssumptions()} today={TODAY} />);
+    expect(screen.getByLabelText('Yearly salary before tax')).toHaveValue(null);
   });
 });

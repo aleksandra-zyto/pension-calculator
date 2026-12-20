@@ -4,6 +4,10 @@ export function formatPounds(amount: number): string {
   return `£${Math.round(amount).toLocaleString('en-GB')}`;
 }
 
+export function formatPoundsExact(amount: number): string {
+  return `£${amount.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export function formatGapAtRetirement(gap: number): string {
   return gap > 0 ? `${formatPounds(gap)} short` : `${formatPounds(Math.abs(gap))} ahead`;
 }
@@ -29,8 +33,18 @@ export function formatPotLastsTo(depletionAge: number | null, planEndAge: number
   return `${Math.floor(depletionAge)}`;
 }
 
-function formatPercent(value: number): string {
+export function formatPercent(value: number): string {
   return `${(value * 100).toFixed(1).replace(/\.0$/, '')}%`;
+}
+
+export function formatUkDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 }
 
 export function statusLabel(status: ScenarioStatus): { icon: string; text: string } {

@@ -5,6 +5,7 @@ import { defaultRawFormState } from '../lib/defaultRawFormState.ts';
 import type { FieldKey, RawFormState } from '../lib/formTypes.ts';
 import { parseFormState } from '../lib/parseFormState.ts';
 import { validateForm } from '../lib/validateForm.ts';
+import { AssumptionsPanel } from './AssumptionsPanel.tsx';
 import { DobField } from './DobField.tsx';
 import { NumberField } from './NumberField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
@@ -38,6 +39,8 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
     return project(parseFormState(raw), assumptions, today);
   }, [raw, errors, assumptions, today]);
 
+  const planEndAge = Number(raw.planEndAge) || assumptions.economics.defaultPlanEndAge;
+
   function set<K extends keyof RawFormState>(field: K, value: RawFormState[K]) {
     setRaw((prev) => ({ ...prev, [field]: value }));
   }
@@ -51,7 +54,14 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
   }
 
   return (
-    <form noValidate>
+    <>
+      <AssumptionsPanel
+        assumptions={assumptions}
+        projection={projection}
+        planEndAge={planEndAge}
+        earningsBasis={raw.earningsBasis}
+      />
+      <form noValidate>
       <DobField
         day={raw.dobDay}
         month={raw.dobMonth}
@@ -267,13 +277,14 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
       {projection ? (
         <ScenarioList
           projection={projection}
-          planEndAge={Number(raw.planEndAge) || assumptions.economics.defaultPlanEndAge}
+          planEndAge={planEndAge}
           selectedScenarioId={selectedScenarioId}
           onSelectScenario={setSelectedScenarioId}
         />
       ) : (
         <p>Fix the highlighted fields to see your results.</p>
       )}
-    </form>
+      </form>
+    </>
   );
 }

@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   formatExtraToSave,
   formatGapAtRetirement,
+  formatPercent,
   formatPotLastsTo,
   formatPounds,
+  formatPoundsExact,
   formatScenarioDescriptor,
+  formatUkDate,
   statusLabel,
 } from './format.ts';
 
@@ -89,5 +92,31 @@ describe('statusLabel', () => {
       statusLabel('unreachable').icon,
     ]);
     expect(icons.size).toBe(3);
+  });
+});
+
+describe('formatPercent', () => {
+  it('formats a round percentage without a trailing .0', () => {
+    expect(formatPercent(0.05)).toBe('5%');
+  });
+
+  it('keeps one decimal place for a fractional percentage', () => {
+    expect(formatPercent(0.025)).toBe('2.5%');
+  });
+});
+
+describe('formatUkDate', () => {
+  it('formats an ISO date as a UK-style long date', () => {
+    expect(formatUkDate('2026-12-20')).toBe('20 December 2026');
+  });
+});
+
+describe('formatPoundsExact', () => {
+  it('keeps exact pence with a £ sign', () => {
+    expect(formatPoundsExact(241.3)).toBe('£241.30');
+  });
+
+  it('formats a whole pound amount with .00', () => {
+    expect(formatPoundsExact(100)).toBe('£100.00');
   });
 });

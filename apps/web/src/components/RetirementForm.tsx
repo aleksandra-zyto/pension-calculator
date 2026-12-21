@@ -16,6 +16,7 @@ import { AssumptionsPanel } from './AssumptionsPanel.tsx';
 import { Chart } from './Chart.tsx';
 import { ContributionSlider } from './ContributionSlider.tsx';
 import { DobField } from './DobField.tsx';
+import { IncomeBreakdown } from './IncomeBreakdown.tsx';
 import { NumberField } from './NumberField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
 import { ScenarioList } from './ScenarioList.tsx';
@@ -330,15 +331,23 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           {(() => {
             const selectedScenario = projection.scenarios.find((s) => s.id === selectedScenarioId)!;
             return (
-              <Chart
-                series={selectedScenario.series}
-                retirementAge={Number(raw.retirementAge)}
-                statePensionAge={selectedScenario.statePensionAge}
-                depletionAge={selectedScenario.depletionAge}
-                planEndAge={planEndAge}
-                gapAtRetirement={selectedScenario.gapAtRetirement}
-                status={selectedScenario.status}
-              />
+              <>
+                <Chart
+                  series={selectedScenario.series}
+                  retirementAge={Number(raw.retirementAge)}
+                  statePensionAge={selectedScenario.statePensionAge}
+                  depletionAge={selectedScenario.depletionAge}
+                  planEndAge={planEndAge}
+                  gapAtRetirement={selectedScenario.gapAtRetirement}
+                  status={selectedScenario.status}
+                />
+                <IncomeBreakdown
+                  incomeBreakdown={selectedScenario.incomeBreakdown}
+                  retirementAge={Number(raw.retirementAge)}
+                  statePensionAge={selectedScenario.statePensionAge}
+                  planEndAge={planEndAge}
+                />
+              </>
             );
           })()}
         </>

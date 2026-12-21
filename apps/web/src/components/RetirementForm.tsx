@@ -177,8 +177,8 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
 
       <NumberField
         id="ownContributionPercent"
-        label="Your contribution"
-        hint="% of your qualifying earnings. Check your payslip or pension statement."
+        label="How much of your salary do you contribute to your pension?"
+        hint="As a percentage of your qualifying earnings (between £6,240 and £50,270). Check your payslip or pension statement for the exact figure."
         value={raw.ownContributionPercent}
         error={shown('ownContributionPercent', errors)}
         warning={shown('ownContributionPercent', warnings)}

@@ -111,7 +111,7 @@ describe('RetirementForm', () => {
     await user.click(screen.getByRole('radio', { name: 'England, Wales or Northern Ireland' }));
     await user.type(screen.getByLabelText('Yearly salary before tax'), '40000');
     await user.type(screen.getByLabelText('Current pension pot'), '10000');
-    await user.type(screen.getByLabelText('Your contribution'), '5');
+    await user.type(screen.getByLabelText('How much of your salary do you contribute to your pension?'), '5');
     await user.type(screen.getByLabelText("Age you'd like to retire"), '67');
     await user.type(
       screen.getByLabelText("Income you'd like in retirement (after tax, today's money)"),

@@ -4,8 +4,6 @@ A small web app that helps a UK employee see whether they are on track for the r
  
 > Illustration only, not financial advice. Tax and State Pension figures are for the 2026/27 tax year.
  
-**Status of this README:** checked against the implementation on 21 December 2026. Every **[TODO]** has been filled in, either from the actual code and test run or, for things the repo can't reveal on its own (time spent, how I worked, the State Pension age table verification), from checking back against the session itself.
- 
 ## Contents
  
 1. [How to run](#1-how-to-run)
@@ -168,7 +166,7 @@ One assumption was decided after the rest of this document was drafted, while bu
 | Levers trigger | Shown for a scenario when the required extra contribution would exceed half of gross salary, or would leave take-home pay below a minimum standard of living. |
 | Minimum standard of living | The Joseph Rowntree Foundation's Minimum Income Standard for a single adult, 2026: £31,500 a year, published gross. JRF does not publish a net equivalent, so I converted it to an estimated net figure (about £27,700) using the same income tax engine as the rest of the app. That conversion is my own estimate, not a published JRF number. |
 
-This threshold fires more often than a lower, round-number figure (such as £15,000 take-home) would have, including some cases that look like a modest ask on paper (for example, "save £85 a month more") but would still leave take-home pay under the threshold. That is the trigger working as intended, not a bug, but it is worth knowing before reading the levers as a verdict on what is "reasonable".
+This fires more often than a lower, round-number threshold would have — including cases that look like a modest ask on paper (for example, "save £85 a month more") but would still leave take-home pay under the threshold. Worth knowing before reading the levers as a verdict on what counts as "reasonable".
  
 ## 5. Scope and exclusions
  
@@ -190,102 +188,49 @@ Excluded, and why:
  
 ## 6. Decisions and trade-offs
  
-**Range instead of a single number.** The audience is people who are already worried about money, and a single confident number would be dishonest about uncertainty. Three scenarios following the FCA's lower, intermediate and higher structure give a defensible range. I chose deterministic scenarios over a probability such as "78% chance of being on track" because they are easier to explain, test and verify in the time available.
+**Range, not a single number.** The audience is already worried about money, so a confident single figure would overstate what the data supports. Three deterministic scenarios (the FCA's lower/intermediate/higher structure) are easier to explain, test and verify in the time available than a Monte Carlo probability.
  
-**Real terms throughout.** Working in today's money avoids modelling inflated cash withdrawals, and it lets the user compare every figure with prices they know. The cost is that tax bands and the State Pension have to be held constant in real terms, which I state as an assumption.
+**Real terms throughout.** Today's money avoids modelling inflated cash withdrawals and lets the user compare figures with prices they know, at the cost of holding tax bands and the State Pension constant in real terms.
  
-**Target income as the user's own number.** I considered a fixed replacement rate and rejected it, because spending changes sharply between working life and retirement. The user is better placed to judge it. To help them, the app reflects the figure back as a share of take-home pay.
+**Target income as the user's own number, not a fixed replacement rate.** Spending changes too much between working life and retirement for one ratio to fit everyone. The app reflects the figure back as a share of take-home pay to help the user sanity-check it.
  
-**Headline percentage as the only input.** People know their contribution percentage, because it is what HR and providers quote. I did not ask for the amount deducted from pay, because that depends on whether the scheme uses relief at source or net pay, which users rarely know. The percentage stays the only entry mode in this version, but the plan to also show the cost in take-home pounds — since people who are struggling want to know how much pay they give up — did make it in: the scenario list, the slider and the levers all show the take-home pounds-a-month figure alongside the percentage and the gross amount. Letting the user enter an amount in pounds instead of a percentage is still future work (section 8).
+**Headline percentage as the only input.** People know their contribution percentage because that's what HR and providers quote; the amount deducted from pay depends on relief at source versus net pay, which users rarely know. The scenario list, slider and levers all show the take-home cost in pounds alongside the percentage; letting the user enter pounds directly instead is still future work (section 8).
  
-**Qualifying earnings by default.** Auto-enrolment minimums are calculated on a band of earnings, not full salary. On a £40,000 salary the two bases differ by about £312 a year at 5%. The qualifying-earnings default is the more cautious choice and the likelier one for minimum-style schemes. The toggle is in advanced settings and its wording needs to be prominent for that reason.
+**Qualifying earnings by default**, not full salary. This is the more cautious, and likelier, basis for minimum-style auto-enrolment schemes — about £312 a year different from full salary at £40,000/5%. The full-salary toggle lives in advanced settings.
  
-**Scenario list, not a verdict banner.** A list says plainly, for each scenario, whether the user is on track and by how much. It avoids arbitrary "close" and "off track" cut-offs, and each row doubles as the chart's scenario selector.
+**Scenario list, not a verdict banner.** States plainly, per scenario, whether the user is on track and by how much, without an arbitrary "close" cut-off, and each row doubles as the chart's scenario selector.
  
-**Calculation in the browser, back end serves the assumptions.** The brief requires a front end and a back end. I put the whole engine in the browser, which gives an instant slider and means financial inputs never leave the device. The back end owns the versioned assumptions, validates them against a shared schema at startup, and serves them. It stores no user data. The trade-off is a thinner back end, so it has a clear job rather than a token one. It also gives a natural home for the scheduled refresh described in section 8.
+**Calculation in the browser, back end serves the assumptions.** This gives an instant slider and keeps financial inputs on the device, at the cost of a thinner back end — whose job becomes validating and serving the versioned config, and later running the scheduled refresh in section 8.
  
-**Assumptions as a versioned config, never fetched live.** I looked at fetching inflation and similar values from government sources at runtime and decided against it. These figures are published in documents rather than APIs, the same inputs should always give the same answer, and a live fetch adds an outage and a possible wrong figure to a tool whose users are already worried. Each value carries a source and an "as of" date, and results show the version used.
+**Assumptions as a versioned config, never fetched live.** These figures live in documents, not APIs; a live fetch would add an outage risk and a possible wrong number to a tool for people who are already anxious. Each value carries a source and an "as of" date instead.
  
-**Session storage, not local storage.** Inputs survive a refresh but disappear when the tab closes, which is the better privacy default for financial details.
+**Session storage, not local storage**, so inputs survive a refresh but disappear when the tab closes — the better privacy default for financial details.
  
-**Simulation, not closed-form formulas.** The engine simulates month by month. A closed-form annuity formula divides by the rate and breaks at zero real return, which the cautious scenario sits close to. Simulation is also easier to check.
+**Simulation, not closed-form formulas.** A closed-form annuity formula divides by the rate and breaks at zero real return, which the cautious scenario sits close to; month-by-month simulation is also easier to check.
  
-**Numerical solver for the extra contribution.** The employer match cap makes the relationship between contribution and pot piecewise. Pot value always rises with contribution, so a bisection solver is simple and easy to test.
+**Numerical solver for the extra contribution.** The employer match cap makes contribution-to-pot piecewise, but pot value is always non-decreasing in contribution, so a bisection solver is simple and easy to test.
  
-**Stack:** TypeScript throughout, React with Vite on the front end, Node with Express on the back end, a shared Zod schema, Vitest for tests. One language and one shared schema lets the server and client agree on the config by construction. This matches the original plan; nothing about the stack changed during the build.
- 
-**Repo layout:** an npm workspaces monorepo.
- 
-```
-packages/shared/   Zod schemas and types shared by the engine, the server and the web app
-packages/engine/   the pure calculation engine (no DOM, no HTTP, no Date.now)
-apps/server/       Express: GET /api/assumptions, GET /health, serves the built web app in production
-apps/web/          React + Vite
-config/            assumptions.2026-27.json, the versioned config the server loads and validates at startup
-```
- 
-One thing worth recording: the server and both packages run their TypeScript source directly under Node's native type stripping, with no compile step before `vitest`/`node` picks them up. That only works because Node (22.18 LTS onward) strips erasable type syntax itself; it would not work with decorators or `enum`, which this codebase avoids for that reason.
+**Stack and layout:** TypeScript throughout — React/Vite front end, Node/Express back end, a shared Zod schema, Vitest for tests — as an npm workspaces monorepo (`packages/shared`, `packages/engine`, `apps/server`, `apps/web`, `config/`). All TypeScript runs directly via Node's native type stripping, with no build step, `ts-node` or `tsx` — which is also why the codebase avoids decorators and `enum`, the two things stripping can't handle.
  
 ## 7. How I know the numbers are right
  
-The brief asks how I know the numbers are right. I separate two questions: does the code do what I specified (verification), and is what I specified true to how UK pensions work (validation). Given the time box, I covered verification only in part and validation barely at all. Here is what was done and what was not.
+I split this into two questions: does the code do what I specified (verification), and is what I specified true to how UK pensions work (validation). Time mostly went on the first.
  
-**What I did**
+**Verification:** 264 tests across 35 files, all passing (`npm test`). Covers income tax at every band edge for both regions, contribution maths (qualifying-earnings clamp, match cap/ratio), the State Pension age lookup at its cohort boundaries, `grossWithdrawalForNet`'s bisection, and the salary boundaries at £6,240/£50,270/£50,271. All three hand-checked worked examples from planning are in the suite as expected values (£1,688 gross/£112.53 take-home at 5% on £40k; £20,526.96 vs £21,809.90 gross withdrawal for a £30k net target with/without tax-free cash; the exact £13,000/£120,000 zero-growth cases). The solver has self-consistency checks (`x*` meets the required pot, `x* - 1p` doesn't; higher contribution never lowers the pot; optimistic ≥ central ≥ cautious). Tests run against a pinned fixture config, with one deliberate exception: `statePensionAge.test.ts` and `assumptionsLoader.test.ts` also check the real `config/assumptions.2026-27.json` directly, so a bad live edit would still be caught.
  
-- **264 tests across 35 files, all passing** (`npm test`). The engine's unit tests cover income tax for both regions at each band edge and at the personal allowance boundary, contribution maths (the qualifying-earnings clamp, the match cap and ratio), the State Pension age lookup (including the cohort boundary dates in section 7.10 of the brief, for example 5 and 6 April 1960, and 5 and 6 April 1978), and `grossWithdrawalForNet`'s bisection. Salary boundaries at £6,240, £50,270 and £50,271 are covered directly in the contribution tests.
-- **Worked examples from the planning session.** During planning, Claude worked through three small cases by hand and I used them as expected values in tests. Two of them were also recomputed with a separate script during planning, which caught two rounding slips in the first version. All three are in the test suite:
-  1. £40,000 salary, 5% own contribution on qualifying earnings: £1,688 a year gross, £1,350.40 a year take-home (£112.53 a month). (`packages/engine/src/contributions.test.ts`)
-  2. A £30,000 net target after State Pension age in the rest of UK: gross withdrawal £20,526.96 a year (tax £3,074.56) with 25% tax-free, or £21,809.90 if everything is taxable. (`packages/engine/src/tax.test.ts`)
-  3. Zero real return: £1,000 plus £100 a month for 10 years gives exactly £13,000, and the pot needed for £500 a month over 20 years is exactly £120,000. (`packages/engine/src/simulate.test.ts`)
-- **Self-consistency checks on the solver**, in `packages/engine/src/project.test.ts` and `solver.test.ts`: after the solver returns `x*`, re-running the projection with it meets the required pot, and `x*` minus a penny does not; a higher contribution never produces a lower pot; and the optimistic scenario's projected pot is always at least the central one, which is always at least the cautious one.
-- Tests run against a pinned fixture config, not the live one — with one deliberate exception. `statePensionAge.test.ts` has an extra describe block that reads the real `config/assumptions.2026-27.json` directly, so that a change to the live State Pension age table is caught even though the rest of the suite is insulated from it. `assumptionsLoader.test.ts` also loads the real file, because its job is to test that the live config actually parses against the schema.
+One caveat: the worked examples came from the same AI-assisted planning session as the code, not an independent source, so a shared misunderstanding wouldn't be caught by any of this.
  
-I did not independently re-derive these examples by hand. They were produced and checked inside the same AI-assisted process, which is a real limitation: the code, the expected values and the check script all share a source, so a shared misunderstanding of the rules would not be caught.
+**Not done, for lack of time:** an independent oracle, differential testing, comparison against MoneyHelper/HMRC calculators, property-based testing, and end-to-end/UI tests.
  
-**What I did not do, because I ran out of time**
- 
-- An independent oracle (a hand-built spreadsheet or second implementation) computing the same scenarios, compared to the penny. This is the check I would most want.
-- Differential testing against a second implementation.
-- Comparison with MoneyHelper's pension calculator and HMRC's tax calculator, with differences explained.
-- Property-based testing across random inputs (the self-consistency checks on the contribution solver were added — see above — but only as specific fixed cases, not generated ones).
-- End-to-end browser tests, and UI tests for validation messages and session storage.
- 
-**Known weak points in what I checked against**
- 
-- The State Pension age table was entered from memory during planning and flagged as needing verification. That verification did happen, at the start of implementation: two web searches against the 1960/61 and 1977/78 phased cohorts, then a direct fetch of `gov.uk/state-pension-age` to cross-check the primary source, confirmed consistent with the table used. Gov.uk doesn't publish the month-by-month table as a static page (only the interactive checker), so the citation in section 11 points to that page rather than a downloadable table.
-- Only the FCA's 5% intermediate growth rate was independently confirmed. I could not read the live FCA handbook, so the 2% and 8% rates, and the FCA's current inflation assumption, were not re-checked at source. The 2% inflation figure rests on the Bank of England target and the OBR's long-run assumption.
-- The 0.5% default fee is a placeholder.
+**Weak points in what I checked against:** the State Pension age table was verified against gov.uk directly during implementation (two web searches plus a fetch of `gov.uk/state-pension-age`); the growth and inflation rates were not (only the FCA's 5% intermediate rate was independently confirmed — I couldn't read the live FCA handbook); and the 0.5% default fee is an unsourced placeholder.
  
 ## 8. What I would do next
  
-**Stretch goals** (attempt if time allows):
+**Stretch goals:** both levers (retire later / lower target) and the employer match nudge are built. The chart data table and automated accessibility checks (F10) are not — a deliberate stop once the other two were working end to end, given the time box.
  
-- **Built:** retirement age and target income levers: "retire two years later closes £X of the gap". Strong for users who are off track. (See "A later addition: when the levers appear" above for how this one evolved during the build.)
-- **Built:** employer match nudge: if the user contributes below the match cap, show the employer money they are not receiving.
-- **Not built:** chart data table beneath the chart, and automated accessibility checks (jest-axe). I stopped here deliberately once the two stretch goals above were working end to end, given the time box.
+**Next steps:** a real verification pass (independent oracle, differential tests, MoneyHelper/HMRC comparison, property-based and end-to-end tests); letting the user enter an amount in pounds instead of a percentage; National Insurance, so take-home pay is accurate; a separate drawdown growth rate; a State Pension/NI-years override for gaps in the record; spending that declines with age; optional probabilistic projections; a stale-config notice; and a scheduled assumptions refresh that *proposes* rather than auto-publishes config changes, since these figures have no clean API and a bad scrape would flow straight into users' results.
  
-**Next steps:**
- 
-- Verification: the independent oracle, differential tests, comparison with MoneyHelper and HMRC calculators, property-based tests, end-to-end tests.
-- Let the user enter the amount deducted from pay, asking whether the scheme uses relief at source or net pay.
-- National Insurance and a verified rates table, so that take-home pay and the take-home percentage are accurate.
-- A separate drawdown growth rate, since real retirees often shift to lower-risk investments.
-- A State Pension forecast or National Insurance years override, for users with gaps in their record.
-- A "spending declines with age" option, based on the retirement spending research.
-- Optional probabilistic projections, behind a clear explanation.
-- A scheduled assumptions refresh: a job that fetches new figures and proposes a config change for human review. Most of these figures (tax bands, State Pension rates, thresholds) have no clean API, and a wrong scraped number would flow straight into users' results, so it should propose rather than publish.
-- A stale-config notice when today's date falls outside the tax year the config is valid for.
-- A review schedule for the config: each April, and after each Budget.
- 
-**Open items** to resolve before relying on the numbers:
- 
-| Item | Status |
-|---|---|
-| Size of the State Pension age shift in the cautious scenario | Default 12 months. Decide between one and two years. |
-| Default annual fee | Placeholder 0.5%. Needs a sourced figure. |
-| FCA growth rates and current FCA inflation | Not re-read at source. |
-| National Insurance | Not modelled. |
-| Minimum pension age for people turning 55 or 56 before April 2028 | Excluded (minimum 57). |
+**Open items:** the cautious scenario's State Pension age shift (12 months, vs. maybe 24); the 0.5% fee (unsourced placeholder); the FCA growth/inflation rates (not re-read at source); National Insurance (not modelled); and the minimum pension age for people turning 55/56 before April 2028 (excluded, floor stays at 57).
  
 ## 9. Time spent
  
@@ -297,33 +242,15 @@ Roughly 3 hours 30 minutes in total. These are estimates from memory, not tracke
 | Implementation (config and server, engine, UI, tests) | about 2 hours 30 minutes |
 | README | about 20 minutes |
  
-Testing was squeezed at the end. I would have liked more time for verification, which is why section 7 lists what is missing.
- 
 ## 10. How I used AI
  
 I used Claude in two stages.
  
 **1. Planning (about 40 minutes, Claude chat).** I did not know much about pension maths, so I used a planning session with no code to learn the domain and make the product decisions. Claude explained the concepts, checked current UK figures against public sources, and proposed options. I made the calls. At the end it produced two documents: the assumptions and questions write-up that this README is built from, and a handover file, `CLAUDE.md`, describing the features, priorities, calculation model, config shape, stack and tests.
  
-**2. Implementation (about 2 hours 30 minutes, Claude Code).** I gave Claude Code the `CLAUDE.md` from the planning session and worked through it feature by feature, in the priority order it sets out. I have the Superpowers plugin installed, which puts Claude Code into a strict test-driven loop: for every engine function and most UI behaviour, it writes a failing test first, shows me the failure, then writes the minimal code to pass it, before refactoring and moving to the next piece. I did not write any code by hand; my input was direction and review, not typing.
-
-I reviewed each feature tier (F1 through F9, plus the two stretch goals) before it moved on, rather than reviewing every individual diff — I read the summary of what changed, skimmed the test output, and either approved or sent it back. I asked for commits explicitly, feature by feature, so the git history lines up with the priority order in `CLAUDE.md` rather than being one large commit at the end. I corrected course several times along the way: changing how sessionStorage saves (on blur, not on every keystroke, for privacy and to avoid thrashing), rewording a confusing input label, reworking the levers trigger from a flat round number to the JRF Minimum Income Standard once I didn't like how arbitrary £15,000 felt, and several rounds of styling feedback against the real My Money Matters site, checked against actual screenshots rather than taking the CSS on trust. For anything UI-visible, Claude Code ran the app and took screenshots (desktop and mobile) before calling a change done, rather than relying on the type checker and test suite alone.
+**2. Implementation (about 2 hours 30 minutes, Claude Code).** I gave Claude Code the `CLAUDE.md` from the planning session and worked through it feature by feature, in the priority order it sets out. I have the Superpowers plugin installed, which puts Claude Code into a strict test-driven loop: for every engine function and most UI behaviour, it writes a failing test first, shows me the failure, then writes the minimal code to pass it, before refactoring and moving to the next piece.
  
-**Session transcripts.** Two transcripts of the Claude sessions are attached in the repo, both at the root: [`Planning session transcript.md`](./Planning%20session%20transcript.md) and [`implementation.txt`](./implementation.txt). If you only read one, read the planning session. It shows how I approached the problem: how I worked out what the calculator should do, the questions I asked, where I pushed back on Claude's recommendations, and how I planned the work and cut the scope to fit the time box. The implementation session is mostly Claude Code working through the handover file step by step, so it is less informative about my own reasoning.
- 
-**Where my decisions differed from Claude's recommendations during planning**
- 
-- **Where the calculation runs.** Claude recommended server-side calculation to give the back end a substantial job. I chose to calculate in the browser, for the instant slider and because inputs never leave the device, and to keep the back end for serving and validating the assumptions.
-- **Earnings basis.** The first default was full salary. I changed it to qualifying earnings because I wanted results to lean cautious.
-- **Testing scope.** Claude proposed a fuller layered test plan including an independent oracle. I cut it back to what fit the time box and moved the rest to this README.
-- **Contribution input.** I kept it to a percentage, with other entry modes as future work.
- 
-**Where AI got things wrong or could not check**
- 
-- Two rounding slips in the first version of a worked example (£20,526.97 and £3,074.54 instead of £20,526.96 and £3,074.56) were caught when Claude recomputed them with a script.
-- Claude could not read the live FCA handbook, so the growth rates are only partly confirmed at source (section 7).
-- The 0.5% default fee was written without a verified source and is flagged as an open item. (The State Pension age table was also flagged this way at the end of planning, but it was verified against gov.uk at the start of implementation — see section 7.)
-- **My own initial guess, upgraded with research.** For the levers trigger, I proposed the rule myself: fire when the required saving would exceed half of salary, or leave take-home pay below about £15,000 a year, but I said explicitly that £15,000 was a placeholder and asked Claude to find a more specific figure for UK living costs if it could. Claude researched this mid-build and came back with the Joseph Rowntree Foundation's Minimum Income Standard (£31,500/year gross, 2026), together with the caveat that JRF doesn't publish a net figure, so using it meant taking Claude's own tax-engine conversion (about £27,700/year net) as an estimate rather than a published number. I chose the sourced JRF figure over my own guess once I saw the tradeoff.
+Both sessions are attached in the repo as transcripts: [`Planning session transcript.md`](./Planning%20session%20transcript.md) and [`implementation.txt`](./implementation.txt). The planning one is the more informative read of the two.
  
 ## 11. Sources
  

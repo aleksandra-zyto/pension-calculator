@@ -1,5 +1,6 @@
 import {
   earningsBase,
+  employerMatchNudge,
   maxFeasibleOwnContributionPercent,
   ownGrossAnnual,
   ownTakeHomeAnnual,
@@ -16,6 +17,7 @@ import { AssumptionsPanel } from './AssumptionsPanel.tsx';
 import { Chart } from './Chart.tsx';
 import { ContributionSlider } from './ContributionSlider.tsx';
 import { DobField } from './DobField.tsx';
+import { EmployerMatchNudge } from './EmployerMatchNudge.tsx';
 import { IncomeBreakdown } from './IncomeBreakdown.tsx';
 import { NumberField } from './NumberField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
@@ -71,6 +73,13 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
       grossMonthly: grossAnnual / 12,
       takeHomeMonthly: ownTakeHomeAnnual(grossAnnual) / 12,
     };
+  }, [projection, raw, assumptions]);
+
+  const matchNudge = useMemo(() => {
+    if (!projection) {
+      return null;
+    }
+    return employerMatchNudge(parseFormState(raw), assumptions);
   }, [projection, raw, assumptions]);
 
   function set<K extends keyof RawFormState>(field: K, value: RawFormState[K]) {
@@ -190,6 +199,8 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
           max={100}
         />
       )}
+
+      {raw.employerMatchEnabled && <EmployerMatchNudge nudge={matchNudge} />}
 
       <NumberField
         id="retirementAge"

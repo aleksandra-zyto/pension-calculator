@@ -1,8 +1,668 @@
+/* ---------- Tokens ---------- */
+
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  color-scheme: light;
+
+  --color-bg-page: linear-gradient(rgba(253, 247, 246, 1), rgba(253, 247, 246, 1)) !important;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f7f9fc;
+  --color-input-bg: #f7f9fc;
+  --color-bg-accent: rgba(203, 90, 111, 0.133);
+  --color-accent-soft: #d2caff;
+  --color-primary: #d14261;
+  --color-primary-hover: #d14261;
+  --color-cta: #d14261;
+  --color-cta-hover: #b3324e;
+  --color-text: #09152b;
+  --color-text-muted: #4b5567;
+  --color-border: #e2e6ef;
+  --color-border-strong: #c7cede;
+
+  --color-success: #0f7a52;
+  --color-success-bg: #e8f6f0;
+  --color-warning: #9a5b00;
+  --color-warning-bg: #fdf3e2;
+  --color-danger: #c22a3e;
+  --color-danger-bg: #fbe9ec;
+
+  --font-family: 'Outfit', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --shadow-card: 0 1px 2px rgba(241, 104, 134, 0.05), 0 14px 32px rgba(209, 66, 97, 0.12);
+  --max-width: 760px;
+  --gap-within-group: var(--space-2);
+  --gap-between-groups: var(--space-5);
+}
+
+/* ---------- Reset & base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.15;
+  margin: var(--gap-between-groups) 0 var(--gap-within-group);
+}
+
+h1:first-child,
+h2:first-child,
+h3:first-child {
+  margin-top: 0;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 1.7rem + 2.5vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-1);
+}
+
+h2 {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+p {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+ul {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+
+dl {
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  margin-bottom: var(--space-2);
+  padding-left: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary,
+  input,
+  button {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      color 150ms ease;
+  }
+}
+
+/* ---------- Page layout ---------- */
+
+#root {
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  width: 100%;
+  max-width: var(--max-width);
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+
+main > p:first-of-type {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+/* The stale-config notice (role="status" directly under main). */
+main > p[role='status'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Cards ----------
+   Results blocks (ScenarioList, Chart, IncomeBreakdown, Levers) render as
+   <section>/<details> *inside* the <form> in the DOM. Only they - and the
+   standalone assumptions panel - get the card treatment; the form itself
+   stays plain (spacing does the work) so a card is never nested in a card. */
+
+.card,
+details,
+form section {
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+form {
+  margin-bottom: var(--space-5);
+}
+
+fieldset,
+.field {
+  margin: 0 0 var(--gap-between-groups);
+}
+
+/* ---------- Grouped form sections ----------
+   A .form-section groups related fields under a heading-with-rule, laid out
+   as a 2-column grid (.form-grid) at wider widths and a single column on
+   mobile. Items default to one column (half-width); mark an item .span-2
+   to stretch it full-width - used both for composite controls (date of
+   birth) and for fields with no natural pair, so a lone field reads as a
+   deliberate full-width row instead of a narrow box next to dead space. */
+
+.form-section {
+  margin-bottom: var(--space-7);
+}
+
+.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-5);
+}
+
+.form-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: var(--space-5);
+  row-gap: var(--gap-between-groups);
+}
+
+.form-grid > fieldset,
+.form-grid > .field {
+  margin-bottom: 0;
+}
+
+.form-grid > .span-2 > fieldset,
+.form-grid > .span-2 > .field {
+  margin-bottom: 0;
+}
+
+/* Reserves space for up to two lines of hint text, so a short one-line
+   hint doesn't let its input sit higher than the input in a paired field
+   whose hint wraps to two lines. */
+.form-grid .hint {
+  min-height: 2.6em;
+}
+
+@media (min-width: 560px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-grid > .span-2 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Disclosure (assumptions panel, advanced settings) ---------- */
+
+details {
+  padding: var(--space-4) var(--space-5);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: var(--space-1) 0;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: var(--space-2);
+  color: var(--color-primary);
+  transition: transform 150ms ease;
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+details[open] {
+  padding-bottom: var(--space-5);
+}
+
+details li {
+  color: var(--color-text-muted);
+}
+
+/* ---------- Form fields ---------- */
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 0 var(--gap-within-group);
+  width: 100%;
+}
+
+label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: var(--gap-within-group);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0 0 var(--gap-within-group);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0 0 var(--space-2);
+}
+
+.warning {
+  color: var(--color-warning);
+  font-size: 0.875rem;
+  margin: 0 0 var(--space-2);
+}
+
+input[type='number'],
+input[type='text'] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: var(--space-3) var(--space-5);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  min-height: 48px;
+}
+
+input[type='number']:focus-visible,
+input[type='text']:focus-visible,
+input[type='radio']:focus-visible,
+input[type='range']:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.field[aria-invalid='true'] input,
+input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* Radio groups */
+
+[role='radiogroup'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 400;
+  margin-bottom: 0;
+  min-height: 44px;
+}
+
+input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-primary);
+}
+
+/* Date of birth */
+
+.dob-inputs {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.dob-inputs > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.dob-inputs label {
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.dob-inputs input {
+  width: 100%;
+}
+
+.dob-inputs > div:nth-child(1) input,
+.dob-inputs > div:nth-child(2) input {
+  max-width: 7rem;
+}
+
+.dob-inputs > div:nth-child(3) input {
+  max-width: 7rem;
+}
+
+/* Contribution slider */
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--color-primary);
+  height: 44px;
+  cursor: pointer;
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--color-primary);
+  color: #ffffff;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+button:hover {
+  background: var(--color-primary-hover);
+}
+
+/* ---------- Scenario table ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 calc(var(--space-5) * -1);
+  padding: 0 var(--space-5);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9375rem;
+}
+
+caption {
+  text-align: left;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-3);
+}
+
+th,
+td {
+  text-align: left;
+  padding: var(--space-5) var(--space-5) var(--space-5) 0;
+  vertical-align: top;
+}
+
+thead th {
+  border-bottom: 1.5px solid var(--color-border-strong);
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+th[scope='row'] {
+  font-weight: 400;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+  min-width: 140px;
+}
+
+.scenario-table tbody tr {
+  cursor: pointer;
+}
+
+.scenario-table tbody tr:hover {
+  background: var(--color-bg-subtle);
+}
+
+tr[aria-selected='true'] {
+  background: var(--color-bg-accent);
+}
+
+.scenario-table tbody tr:hover[aria-selected='true'] {
+  background: var(--color-bg-accent);
+}
+
+/* Status pills */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill--success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.status-pill--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.status-pill--danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* ---------- Chart ---------- */
+
+/* Extra horizontal breathing room beyond the standard card padding, since
+   the Y-axis title/ticks and legend need more room than a typical card's
+   content before text starts clipping against the card edge. */
+.chart-card {
+  padding-left: var(--space-6);
+  padding-right: var(--space-6);
+}
+
+.recharts-legend-item-text {
+  color: var(--color-text) !important;
+  font-size: 0.9rem;
+}
+
+/* Horizontal grid lines only, kept quiet so the data reads first. */
+.recharts-cartesian-grid-horizontal line {
+  stroke: var(--color-border);
+  stroke-opacity: 0.8;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-muted) !important;
+  font-size: 0.75rem;
+}
+
+.recharts-label {
+  fill: var(--color-text-muted) !important;
+  font-size: 0.8125rem;
+}
+
+.chart-marker line {
+  stroke: var(--color-border-strong);
+}
+
+.chart-marker--primary line {
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+}
+
+.chart-marker--warning line {
+  stroke: var(--color-warning);
+}
+
+.chart-markers-legend {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.chart-markers-legend li {
+  margin: 0;
+  padding: 0;
+}
+
+.chart-markers-legend strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ---------- Income breakdown ---------- */
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+dt {
+  color: var(--color-text-muted);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---------- Status (levers, nudges) ---------- */
+
+[role='status'] {
+  background: var(--color-bg-accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+/* ---------- Breakpoints ---------- */
+
+@media (min-width: 600px) {
+  :root {
+    --max-width: 680px;
+  }
+
+  .dob-inputs {
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --max-width: 880px;
+  }
+
+  main {
+    padding-top: var(--space-7);
+  }
+
+  .card,
+  form,
+  details,
+  section {
+    padding: var(--space-6);
+  }
+}
+
+@media (min-width: 992px) {
+  :root {
+    --max-width: 1080px;
+  }
 }

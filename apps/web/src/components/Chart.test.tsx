@@ -25,6 +25,8 @@ describe('Chart', () => {
     expect(container.querySelector('svg')).toBeInTheDocument();
     expect(screen.getByText('Projected (your current contribution)')).toBeInTheDocument();
     expect(screen.getByText('Required (to meet your target)')).toBeInTheDocument();
+    expect(screen.getByText('State Pension age: 67')).toBeInTheDocument();
+    expect(screen.getByText('Plan ends at age 95')).toBeInTheDocument();
   });
 
   it('shows only the projected line and a message when unreachable', () => {

@@ -124,6 +124,21 @@ describe('ScenarioList', () => {
     expect(onSelectScenario).toHaveBeenCalledWith('optimistic');
   });
 
+  it('selects a row by clicking anywhere in it, not just the radio', async () => {
+    const user = userEvent.setup();
+    const onSelectScenario = vi.fn();
+    render(
+      <ScenarioList
+        projection={fixtureProjection()}
+        planEndAge={95}
+        selectedScenarioId="central"
+        onSelectScenario={onSelectScenario}
+      />,
+    );
+    await user.click(screen.getByText('Nothing needed'));
+    expect(onSelectScenario).toHaveBeenCalledWith('optimistic');
+  });
+
   it('shows "95+" for scenarios whose pot never depletes', () => {
     render(
       <ScenarioList projection={fixtureProjection()} planEndAge={95} selectedScenarioId="central" onSelectScenario={() => {}} />,

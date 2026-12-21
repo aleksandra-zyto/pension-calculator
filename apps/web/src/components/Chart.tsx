@@ -21,6 +21,36 @@ interface ChartRow {
   gapBand: number;
 }
 
+interface AxisViewBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+// Recharts' built-in YAxis label centers on its own measured box, which in
+// practice lands well below the true vertical centre of the plotted area.
+// Centering manually on the viewBox it hands us avoids that drift.
+function YAxisTitle({ viewBox }: { viewBox?: AxisViewBox }) {
+  if (!viewBox) {
+    return null;
+  }
+  const cx = viewBox.x + 2;
+  const cy = viewBox.y + viewBox.height / 2;
+  return (
+    <text
+      x={cx}
+      y={cy}
+      textAnchor="middle"
+      transform={`rotate(-90, ${cx}, ${cy})`}
+      fill="var(--color-text-muted)"
+      fontSize="0.8125rem"
+    >
+      Pot value (today's money)
+    </text>
+  );
+}
+
 function buildChartData(series: ScenarioSeries): ChartRow[] {
   return series.ages.map((age, i) => {
     // Clipped at zero for display: a depleted pot can't actually go
@@ -55,24 +85,34 @@ export function Chart({
   const roundedDepletionAge = depletionAge === null ? null : Math.floor(depletionAge);
 
   return (
-    <div>
+    <div className="card chart-card">
       {status === 'unreachable' && (
         <p>This scenario isn't reachable by saving alone, so there's no required line to show.</p>
       )}
-      <ResponsiveContainer width="100%" height={380}>
-        <ComposedChart data={data} margin={{ top: 20, right: 20, bottom: 10, left: 20 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="age" label={{ value: 'Age', position: 'insideBottom', offset: -5 }} />
+      <ResponsiveContainer width="100%" height={372}>
+        <ComposedChart data={data} margin={{ top: 12, right: 16, bottom: 28, left: 36 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis
+            dataKey="age"
+            interval={4}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={12}
+            label={{ value: 'Age', position: 'insideBottom', offset: -14 }}
+          />
           <YAxis
             tickFormatter={(value: number) => formatPounds(value)}
-            width={90}
-            label={{ value: "Pot value (today's money)", angle: -90, position: 'left', offset: 10 }}
+            width={96}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={12}
+            label={YAxisTitle}
           />
           <Tooltip
             formatter={(value) => formatPounds(Number(value))}
             labelFormatter={(age) => `Age ${age}`}
           />
-          <Legend />
+          <Legend wrapperStyle={{ paddingTop: 20 }} />
 
           <Area
             dataKey="gapBase"
@@ -86,8 +126,8 @@ export function Chart({
             dataKey="gapBand"
             stackId="gap"
             stroke="none"
-            fill="currentColor"
-            fillOpacity={0.12}
+            fill="var(--color-primary)"
+            fillOpacity={0.08}
             legendType="none"
             isAnimationActive={false}
             name="Gap between projected and required"
@@ -97,8 +137,8 @@ export function Chart({
             type="monotone"
             dataKey="projected"
             name="Projected (your current contribution)"
-            stroke="#1d4ed8"
-            strokeWidth={2}
+            stroke="var(--color-primary)"
+            strokeWidth={2.5}
             dot={false}
             isAnimationActive={false}
           />
@@ -107,42 +147,31 @@ export function Chart({
               type="monotone"
               dataKey="required"
               name="Required (to meet your target)"
-              stroke="#b91c1c"
+              stroke="var(--color-warning)"
               strokeWidth={2}
-              strokeDasharray="6 4"
+              strokeDasharray="7 5"
               dot={false}
               isAnimationActive={false}
             />
           )}
 
-          <ReferenceLine
-            x={retirementAge}
-            stroke="#555"
-            strokeDasharray="2 2"
-            label={{ value: `Retire (${formatGapAtRetirement(gapAtRetirement)})`, position: 'top' }}
-          />
-          <ReferenceLine
-            x={roundedStatePensionAge}
-            stroke="#777"
-            strokeDasharray="2 2"
-            label={{ value: 'State Pension age', position: 'insideTopRight' }}
-          />
+          <ReferenceLine x={retirementAge} className="chart-marker chart-marker--primary" strokeDasharray="3 3" />
+          <ReferenceLine x={roundedStatePensionAge} className="chart-marker" strokeDasharray="3 3" />
           {roundedDepletionAge !== null && (
-            <ReferenceLine
-              x={roundedDepletionAge}
-              stroke="#b91c1c"
-              strokeDasharray="4 2"
-              label={{ value: 'Pot runs out', position: 'insideTopRight' }}
-            />
+            <ReferenceLine x={roundedDepletionAge} className="chart-marker chart-marker--warning" strokeDasharray="3 3" />
           )}
-          <ReferenceLine
-            x={planEndAge}
-            stroke="#999"
-            strokeDasharray="2 2"
-            label={{ value: 'Plan ends', position: 'insideTopRight' }}
-          />
+          <ReferenceLine x={planEndAge} className="chart-marker" strokeDasharray="3 3" />
         </ComposedChart>
       </ResponsiveContainer>
+
+      <ul className="chart-markers-legend">
+        <li>
+          <strong>Retire at {retirementAge}</strong> — {formatGapAtRetirement(gapAtRetirement)} at that point
+        </li>
+        <li>State Pension age: {roundedStatePensionAge}</li>
+        {roundedDepletionAge !== null && <li>Pot runs out at age {roundedDepletionAge}</li>}
+        <li>Plan ends at age {planEndAge}</li>
+      </ul>
     </div>
   );
 }

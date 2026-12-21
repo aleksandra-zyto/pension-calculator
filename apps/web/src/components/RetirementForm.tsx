@@ -131,132 +131,147 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
         earningsBasis={raw.earningsBasis}
       />
       <form noValidate>
-      <DobField
-        day={raw.dobDay}
-        month={raw.dobMonth}
-        year={raw.dobYear}
-        error={shown('dob', errors)}
-        onChangeDay={(v) => set('dobDay', v)}
-        onChangeMonth={(v) => set('dobMonth', v)}
-        onChangeYear={(v) => set('dobYear', v)}
-        onBlur={() => handleBlur('dob')}
-      />
+      <div className="form-section">
+        <h3 className="form-section-title">About you</h3>
+        <div className="form-grid">
+          <div className="span-2">
+            <DobField
+              day={raw.dobDay}
+              month={raw.dobMonth}
+              year={raw.dobYear}
+              error={shown('dob', errors)}
+              onChangeDay={(v) => set('dobDay', v)}
+              onChangeMonth={(v) => set('dobMonth', v)}
+              onChangeYear={(v) => set('dobYear', v)}
+              onBlur={() => handleBlur('dob')}
+            />
+          </div>
 
-      <RadioGroup
-        legend="Where you live"
-        name="region"
-        error={shown('region', errors)}
-        options={REGION_OPTIONS}
-        value={raw.region}
-        onValueChange={(v) => set('region', v as RawFormState['region'])}
-        onBlur={() => handleBlur('region')}
-      />
+          <RadioGroup
+            legend="Where you live"
+            name="region"
+            error={shown('region', errors)}
+            options={REGION_OPTIONS}
+            value={raw.region}
+            onValueChange={(v) => set('region', v as RawFormState['region'])}
+            onBlur={() => handleBlur('region')}
+          />
 
-      <NumberField
-        id="salary"
-        label="Yearly salary before tax"
-        value={raw.salary}
-        error={shown('salary', errors)}
-        warning={shown('salary', warnings)}
-        onValueChange={(v) => set('salary', v)}
-        onBlur={() => handleBlur('salary')}
-        min={0}
-      />
+          <NumberField
+            id="salary"
+            label="Yearly salary before tax"
+            value={raw.salary}
+            error={shown('salary', errors)}
+            warning={shown('salary', warnings)}
+            onValueChange={(v) => set('salary', v)}
+            onBlur={() => handleBlur('salary')}
+            min={0}
+          />
+        </div>
+      </div>
 
-      <NumberField
-        id="currentPot"
-        label="Current pension pot"
-        hint="Use £0 if you have none."
-        value={raw.currentPot}
-        error={shown('currentPot', errors)}
-        warning={shown('currentPot', warnings)}
-        onValueChange={(v) => set('currentPot', v)}
-        onBlur={() => handleBlur('currentPot')}
-        min={0}
-      />
-
-      <NumberField
-        id="ownContributionPercent"
-        label="How much of your salary do you contribute to your pension?"
-        hint="As a percentage of your qualifying earnings (between £6,240 and £50,270). Check your payslip or pension statement for the exact figure."
-        value={raw.ownContributionPercent}
-        error={shown('ownContributionPercent', errors)}
-        warning={shown('ownContributionPercent', warnings)}
-        onValueChange={(v) => set('ownContributionPercent', v)}
-        onBlur={() => handleBlur('ownContributionPercent')}
-        min={0}
-        max={100}
-      />
-
-      <NumberField
-        id="employerFixedPercent"
-        label="Employer contribution (fixed %)"
-        hint="Most employers pay at least 3%."
-        value={raw.employerFixedPercent}
-        error={shown('employerFixedPercent', errors)}
-        onValueChange={(v) => set('employerFixedPercent', v)}
-        onBlur={() => handleBlur('employerFixedPercent')}
-        min={0}
-        max={100}
-      />
-
-      <RadioGroup
-        legend="Does your employer match your contributions?"
-        name="employerMatchEnabled"
-        options={YES_NO_OPTIONS}
-        value={raw.employerMatchEnabled ? 'yes' : 'no'}
-        onValueChange={(v) => set('employerMatchEnabled', v === 'yes')}
-        onBlur={() => handleBlur()}
-      />
-
-      {raw.employerMatchEnabled && (
+      <div className="form-section">
+        <h3 className="form-section-title">Your pension</h3>
         <NumberField
-          id="employerMatchCapPercent"
-          label="Employer match cap"
-          value={raw.employerMatchCapPercent}
-          error={shown('employerMatchCapPercent', errors)}
-          onValueChange={(v) => set('employerMatchCapPercent', v)}
-          onBlur={() => handleBlur('employerMatchCapPercent')}
+          id="currentPot"
+          label="Current pension pot"
+          hint="Use £0 if you have none."
+          value={raw.currentPot}
+          error={shown('currentPot', errors)}
+          warning={shown('currentPot', warnings)}
+          onValueChange={(v) => set('currentPot', v)}
+          onBlur={() => handleBlur('currentPot')}
+          min={0}
+        />
+
+        <NumberField
+          id="ownContributionPercent"
+          label="How much of your salary do you contribute to your pension?"
+          hint="As a percentage of your qualifying earnings (between £6,240 and £50,270). Check your payslip or pension statement for the exact figure."
+          value={raw.ownContributionPercent}
+          error={shown('ownContributionPercent', errors)}
+          warning={shown('ownContributionPercent', warnings)}
+          onValueChange={(v) => set('ownContributionPercent', v)}
+          onBlur={() => handleBlur('ownContributionPercent')}
           min={0}
           max={100}
         />
-      )}
 
-      {raw.employerMatchEnabled && <EmployerMatchNudge nudge={matchNudge} />}
-
-      <NumberField
-        id="retirementAge"
-        label="Age you'd like to retire"
-        value={raw.retirementAge}
-        error={shown('retirementAge', errors)}
-        onValueChange={(v) => set('retirementAge', v)}
-        onBlur={() => handleBlur('retirementAge')}
-        min={57}
-        max={75}
-      />
-
-      <div className="field">
         <NumberField
-          id="targetIncomeAmount"
-          label="Income you'd like in retirement (after tax, today's money)"
-          value={raw.targetIncomeAmount}
-          error={shown('targetIncomeAnnual', errors)}
-          warning={shown('targetIncomeAnnual', warnings)}
-          onValueChange={(v) => set('targetIncomeAmount', v)}
-          onBlur={() => handleBlur('targetIncomeAnnual')}
+          id="employerFixedPercent"
+          label="Employer contribution (fixed %)"
+          hint="Most employers pay at least 3%."
+          value={raw.employerFixedPercent}
+          error={shown('employerFixedPercent', errors)}
+          onValueChange={(v) => set('employerFixedPercent', v)}
+          onBlur={() => handleBlur('employerFixedPercent')}
           min={0}
+          max={100}
         />
+
         <RadioGroup
-          legend="Per"
-          name="targetIncomePeriod"
-          options={[
-            { value: 'year', label: 'Per year' },
-            { value: 'month', label: 'Per month' },
-          ]}
-          value={raw.targetIncomePeriod}
-          onValueChange={(v) => set('targetIncomePeriod', v as RawFormState['targetIncomePeriod'])}
+          legend="Does your employer match your contributions?"
+          name="employerMatchEnabled"
+          options={YES_NO_OPTIONS}
+          value={raw.employerMatchEnabled ? 'yes' : 'no'}
+          onValueChange={(v) => set('employerMatchEnabled', v === 'yes')}
           onBlur={() => handleBlur()}
         />
+
+        {raw.employerMatchEnabled && (
+          <NumberField
+            id="employerMatchCapPercent"
+            label="Employer match cap"
+            value={raw.employerMatchCapPercent}
+            error={shown('employerMatchCapPercent', errors)}
+            onValueChange={(v) => set('employerMatchCapPercent', v)}
+            onBlur={() => handleBlur('employerMatchCapPercent')}
+            min={0}
+            max={100}
+          />
+        )}
+
+        {raw.employerMatchEnabled && <EmployerMatchNudge nudge={matchNudge} />}
+      </div>
+
+      <div className="form-section">
+        <h3 className="form-section-title">Your retirement plans</h3>
+        <div className="form-grid">
+          <NumberField
+            id="retirementAge"
+            label="Age you'd like to retire"
+            value={raw.retirementAge}
+            error={shown('retirementAge', errors)}
+            onValueChange={(v) => set('retirementAge', v)}
+            onBlur={() => handleBlur('retirementAge')}
+            min={57}
+            max={75}
+          />
+
+          <div className="field">
+            <NumberField
+              id="targetIncomeAmount"
+              label="Income you'd like in retirement (after tax, today's money)"
+              value={raw.targetIncomeAmount}
+              error={shown('targetIncomeAnnual', errors)}
+              warning={shown('targetIncomeAnnual', warnings)}
+              onValueChange={(v) => set('targetIncomeAmount', v)}
+              onBlur={() => handleBlur('targetIncomeAnnual')}
+              min={0}
+            />
+            <RadioGroup
+              legend="Per"
+              name="targetIncomePeriod"
+              options={[
+                { value: 'year', label: 'Per year' },
+                { value: 'month', label: 'Per month' },
+              ]}
+              value={raw.targetIncomePeriod}
+              onValueChange={(v) => set('targetIncomePeriod', v as RawFormState['targetIncomePeriod'])}
+              onBlur={() => handleBlur()}
+            />
+          </div>
+        </div>
       </div>
 
       <details open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>

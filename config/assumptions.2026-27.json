@@ -7,6 +7,7 @@
     "inflation": 0.02,
     "annualFee": 0.005,
     "defaultPlanEndAge": 95,
+    "minimumIncomeStandardGrossAnnual": 31500,
     "scenarios": [
       { "id": "cautious", "nominalGrowth": 0.02, "statePensionAgeShiftMonths": 12 },
       { "id": "central", "nominalGrowth": 0.05, "statePensionAgeShiftMonths": 0 },
@@ -78,6 +79,10 @@
     {
       "key": "statePensionAgeTable",
       "url": "https://www.gov.uk/state-pension-age"
+    },
+    {
+      "key": "minimumIncomeStandardGrossAnnual",
+      "url": "https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026"
     }
   ]
 }

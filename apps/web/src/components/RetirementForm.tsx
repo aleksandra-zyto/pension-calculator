@@ -1,6 +1,8 @@
 import {
+  computeLevers,
   earningsBase,
   employerMatchNudge,
+  isContributionUnreasonable,
   maxFeasibleOwnContributionPercent,
   ownGrossAnnual,
   ownTakeHomeAnnual,
@@ -19,6 +21,7 @@ import { ContributionSlider } from './ContributionSlider.tsx';
 import { DobField } from './DobField.tsx';
 import { EmployerMatchNudge } from './EmployerMatchNudge.tsx';
 import { IncomeBreakdown } from './IncomeBreakdown.tsx';
+import { Levers } from './Levers.tsx';
 import { NumberField } from './NumberField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
 import { ScenarioList } from './ScenarioList.tsx';
@@ -81,6 +84,25 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
     }
     return employerMatchNudge(parseFormState(raw), assumptions);
   }, [projection, raw, assumptions]);
+
+  const leversInfo = useMemo(() => {
+    if (!projection) {
+      return null;
+    }
+    const input = parseFormState(raw);
+    const selectedScenario = projection.scenarios.find((s) => s.id === selectedScenarioId)!;
+    const unreasonable = isContributionUnreasonable({
+      salary: input.salary,
+      requiredOwnGrossAnnual: selectedScenario.requiredOwnGrossAnnual,
+      personalAllowance: assumptions.tax.personalAllowance,
+      bands: assumptions.tax.regions[input.region],
+      minimumIncomeStandardGrossAnnual: assumptions.economics.minimumIncomeStandardGrossAnnual,
+    });
+    if (!unreasonable) {
+      return null;
+    }
+    return computeLevers(input, assumptions, today, selectedScenarioId);
+  }, [projection, raw, assumptions, selectedScenarioId, today]);
 
   function set<K extends keyof RawFormState>(field: K, value: RawFormState[K]) {
     setRaw((prev) => ({ ...prev, [field]: value }));
@@ -331,6 +353,7 @@ export function RetirementForm({ assumptions, today }: { assumptions: Assumption
             selectedScenarioId={selectedScenarioId}
             onSelectScenario={setSelectedScenarioId}
           />
+          <Levers levers={leversInfo} />
           <ContributionSlider
             percent={Number(raw.ownContributionPercent) || 0}
             onChange={(v) => set('ownContributionPercent', String(v))}

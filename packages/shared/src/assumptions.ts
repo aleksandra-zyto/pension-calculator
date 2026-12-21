@@ -13,6 +13,7 @@ const economicsSchema = z
     inflation: z.number(),
     annualFee: z.number(),
     defaultPlanEndAge: z.number().int().positive(),
+    minimumIncomeStandardGrossAnnual: z.number().positive(),
     scenarios: z.array(scenarioSchema).length(3),
   })
   .superRefine((economics, ctx) => {

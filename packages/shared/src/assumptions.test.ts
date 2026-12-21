@@ -11,6 +11,7 @@ function validConfig() {
       inflation: 0.02,
       annualFee: 0.005,
       defaultPlanEndAge: 95,
+      minimumIncomeStandardGrossAnnual: 31500,
       scenarios: [
         { id: 'cautious', nominalGrowth: 0.02, statePensionAgeShiftMonths: 12 },
         { id: 'central', nominalGrowth: 0.05, statePensionAgeShiftMonths: 0 },
@@ -73,6 +74,14 @@ describe('assumptionsConfigSchema', () => {
     delete config.validTo;
     const result = assumptionsConfigSchema.safeParse(config);
     expect(result.success).toBe(true);
+  });
+
+  it('rejects a config missing the minimum income standard', () => {
+    const config = validConfig();
+    // @ts-expect-error intentionally invalid for the test
+    delete config.economics.minimumIncomeStandardGrossAnnual;
+    const result = assumptionsConfigSchema.safeParse(config);
+    expect(result.success).toBe(false);
   });
 
   it('rejects inflation expressed as a string', () => {

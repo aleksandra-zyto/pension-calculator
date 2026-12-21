@@ -14,6 +14,7 @@ function fixtureAssumptions(overrides: Partial<AssumptionsConfig> = {}): Assumpt
       inflation: 0.02,
       annualFee: 0.005,
       defaultPlanEndAge: 95,
+      minimumIncomeStandardGrossAnnual: 31500,
       scenarios: [
         { id: 'cautious', nominalGrowth: 0.02, statePensionAgeShiftMonths: 12 },
         { id: 'central', nominalGrowth: 0.05, statePensionAgeShiftMonths: 0 },

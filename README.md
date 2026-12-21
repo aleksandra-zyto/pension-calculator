@@ -36,6 +36,8 @@ npm start       # builds the web app, then serves it and the API from one proces
  
 No environment variables, database or account are needed. Nothing is written outside `node_modules` and the build output.
  
+**Layout:** an npm workspaces monorepo — `packages/shared` (Zod schemas), `packages/engine` (pure calculation), `apps/server` (Express), `apps/web` (React/Vite), `config/` (the versioned assumptions file).
+ 
 ## 2. What it does
  
 The user enters eight things: date of birth, where they live (Scotland or the rest of the UK), yearly salary before tax, current pension pot, their own contribution as a percentage of salary, their employer's contribution (including any matching), the age they would like to retire, and the after-tax income they would like in retirement, in today's money.
@@ -188,29 +190,14 @@ Excluded, and why:
  
 ## 6. Decisions and trade-offs
  
-**Range, not a single number.** The audience is already worried about money, so a confident single figure would overstate what the data supports. Three deterministic scenarios (the FCA's lower/intermediate/higher structure) are easier to explain, test and verify in the time available than a Monte Carlo probability.
+The reasoning behind most of these is already in sections 3 and 4, where each question first comes up. Pulling just the trade-offs together:
  
-**Real terms throughout.** Today's money avoids modelling inflated cash withdrawals and lets the user compare figures with prices they know, at the cost of holding tax bands and the State Pension constant in real terms.
- 
-**Target income as the user's own number, not a fixed replacement rate.** Spending changes too much between working life and retirement for one ratio to fit everyone. The app reflects the figure back as a share of take-home pay to help the user sanity-check it.
- 
-**Headline percentage as the only input.** People know their contribution percentage because that's what HR and providers quote; the amount deducted from pay depends on relief at source versus net pay, which users rarely know. The scenario list, slider and levers all show the take-home cost in pounds alongside the percentage; letting the user enter pounds directly instead is still future work (section 8).
- 
-**Qualifying earnings by default**, not full salary. This is the more cautious, and likelier, basis for minimum-style auto-enrolment schemes — about £312 a year different from full salary at £40,000/5%. The full-salary toggle lives in advanced settings.
- 
-**Scenario list, not a verdict banner.** States plainly, per scenario, whether the user is on track and by how much, without an arbitrary "close" cut-off, and each row doubles as the chart's scenario selector.
- 
-**Calculation in the browser, back end serves the assumptions.** This gives an instant slider and keeps financial inputs on the device, at the cost of a thinner back end — whose job becomes validating and serving the versioned config, and later running the scheduled refresh in section 8.
- 
-**Assumptions as a versioned config, never fetched live.** These figures live in documents, not APIs; a live fetch would add an outage risk and a possible wrong number to a tool for people who are already anxious. Each value carries a source and an "as of" date instead.
- 
-**Session storage, not local storage**, so inputs survive a refresh but disappear when the tab closes — the better privacy default for financial details.
- 
-**Simulation, not closed-form formulas.** A closed-form annuity formula divides by the rate and breaks at zero real return, which the cautious scenario sits close to; month-by-month simulation is also easier to check.
- 
-**Numerical solver for the extra contribution.** The employer match cap makes contribution-to-pot piecewise, but pot value is always non-decreasing in contribution, so a bisection solver is simple and easy to test.
- 
-**Stack and layout:** TypeScript throughout — React/Vite front end, Node/Express back end, a shared Zod schema, Vitest for tests — as an npm workspaces monorepo (`packages/shared`, `packages/engine`, `apps/server`, `apps/web`, `config/`). All TypeScript runs directly via Node's native type stripping, with no build step, `ts-node` or `tsx` — which is also why the codebase avoids decorators and `enum`, the two things stripping can't handle.
+- **Calculation in the browser, back end only serves the assumptions** — instant slider, inputs never leave the device, at the cost of a thinner back end.
+- **Three deterministic scenarios, not Monte Carlo** — easier to explain, test and verify in the time available.
+- **Headline contribution percentage, not an amount in pounds** — matches what people actually see on payslips; take-home pounds are still shown alongside it everywhere.
+- **Qualifying earnings by default, not full salary** — the more cautious, and likelier, basis for minimum-style schemes.
+- **Simulated month-by-month, not a closed-form annuity formula** — the closed form divides by the rate and breaks at zero real return, which the cautious scenario sits close to.
+- **Session storage, not local storage** — the better privacy default for financial inputs.
  
 ## 7. How I know the numbers are right
  
@@ -226,9 +213,7 @@ One caveat: the worked examples came from the same AI-assisted planning session 
  
 ## 8. What I would do next
  
-**Stretch goals:** both levers (retire later / lower target) and the employer match nudge are built. The chart data table and automated accessibility checks (F10) are not — a deliberate stop once the other two were working end to end, given the time box.
- 
-**Next steps:** a real verification pass (independent oracle, differential tests, MoneyHelper/HMRC comparison, property-based and end-to-end tests); letting the user enter an amount in pounds instead of a percentage; National Insurance, so take-home pay is accurate; a separate drawdown growth rate; a State Pension/NI-years override for gaps in the record; spending that declines with age; optional probabilistic projections; a stale-config notice; and a scheduled assumptions refresh that *proposes* rather than auto-publishes config changes, since these figures have no clean API and a bad scrape would flow straight into users' results.
+**Next steps:** a chart data table and automated accessibility checks; a real verification pass (independent oracle, differential tests, MoneyHelper/HMRC comparison, property-based and end-to-end tests); letting the user enter an amount in pounds instead of a percentage; National Insurance, so take-home pay is accurate; a separate drawdown growth rate; a State Pension/NI-years override for gaps in the record; spending that declines with age; optional probabilistic projections; a stale-config notice; and a scheduled assumptions refresh that *proposes* rather than auto-publishes config changes, since these figures have no clean API and a bad scrape would flow straight into users' results.
  
 **Open items:** the cautious scenario's State Pension age shift (12 months, vs. maybe 24); the 0.5% fee (unsourced placeholder); the FCA growth/inflation rates (not re-read at source); National Insurance (not modelled); and the minimum pension age for people turning 55/56 before April 2028 (excluded, floor stays at 57).
  
